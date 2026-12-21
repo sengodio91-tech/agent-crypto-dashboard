@@ -31,7 +31,7 @@ jobs:
           from pathlib import Path
           import re
           html = Path("index.html").read_text()
-          scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html)
+          scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html)
           if not scripts:
               raise SystemExit("No inline dashboard script found")
           Path("/tmp/dashboard.js").write_text(scripts[-1])
