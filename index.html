@@ -36,7 +36,7 @@ input,select{background:#0c1425;color:#fff;border:1px solid var(--line);border-r
 <div class="status" id="status">Τιμές CoinGecko. Τιμές ανά 30 δευτερόλεπτα, τεχνικά δεδομένα ανά 5 λεπτά.</div></main>
 <script>
 const ids={BTC:"bitcoin",ETH:"ethereum",SUI:"sui",HBAR:"hedera-hashgraph"};
-const KEY="agentCryptoPaperV2";let prices={},changes={},technicals={},chartSeries={},state={cash:100,holdings:{},trades:[],dayStart:100,dayKey:new Date().toLocaleDateString("en-CA"),auto:false},busyAuto=false;
+const KEY="agentCryptoPaperV2";let prices={},changes={},technicals={},chartSeries={},liveSeries={},state={cash:100,holdings:{},trades:[],dayStart:100,dayKey:new Date().toLocaleDateString("en-CA"),auto:false},busyAuto=false;
 const fmt=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:n<1?5:2}).format(n);
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&typeof x.cash==="number")state={...state,...x}}catch(e){}document.getElementById("auto").checked=!!state.auto}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));document.getElementById("a-diary").textContent="Αποθηκεύτηκε στη συσκευή"}catch(e){document.getElementById("a-diary").textContent="Δεν επιτρέπεται η τοπική αποθήκευση"}}
@@ -55,16 +55,16 @@ const buys=Object.keys(ids).filter(a=>classify(a).signal==="WATCH BUY");document
 document.getElementById("a-sizer").textContent="Μέγιστη νέα θέση £"+Math.min(10,state.cash).toFixed(2);document.getElementById("a-risk").textContent="Ημερήσιο όριο ζημιάς £3 · όριο θέσης £10";
 document.getElementById("riskText").textContent="Όρια ασφαλείας: έως £10 ανά αγορά και ημερήσιο όριο ζημιάς £3. Σημερινό αποτέλεσμα: "+fmt((state.cash+portfolio())-state.dayStart)+".";
 if(state.auto&&!busyAuto)autoPaper()}
-async function refreshPrices(){const status=document.getElementById("updated");status.textContent="Ενημέρωση τιμών…";try{const url="https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,sui,hedera-hashgraph&vs_currencies=gbp&include_24hr_change=true";const r=await fetch(url);if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();for(const a of Object.keys(ids)){const it=d[ids[a]];if(!it||!it.gbp)continue;prices[a]=it.gbp;changes[a]=it.gbp_24h_change;document.getElementById("p-"+a).textContent=fmt(it.gbp);const e=document.getElementById("c-"+a);e.textContent=(it.gbp_24h_change>=0?"+":"")+it.gbp_24h_change.toFixed(2)+"% · 24ω";e.className="change "+(it.gbp_24h_change>=0?"positive":"negative")}status.textContent="Τελευταία ενημέρωση: "+new Date().toLocaleTimeString("el-GR");render();drawChart();}catch(e){status.textContent="Αποτυχία λήψης τιμών ("+e.message+"). Δοκίμασε ξανά."}}
+async function refreshPrices(){const status=document.getElementById("updated");status.textContent="Ενημέρωση τιμών…";try{const url="https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,sui,hedera-hashgraph&vs_currencies=gbp&include_24hr_change=true";const r=await fetch(url);if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();for(const a of Object.keys(ids)){const it=d[ids[a]];if(!it||!it.gbp)continue;prices[a]=it.gbp;changes[a]=it.gbp_24h_change;liveSeries[a]=liveSeries[a]||[];liveSeries[a].push(it.gbp);if(liveSeries[a].length>120)liveSeries[a].shift();document.getElementById("p-"+a).textContent=fmt(it.gbp);const e=document.getElementById("c-"+a);e.textContent=(it.gbp_24h_change>=0?"+":"")+it.gbp_24h_change.toFixed(2)+"% · 24ω";e.className="change "+(it.gbp_24h_change>=0?"positive":"negative")}status.textContent="Τελευταία ενημέρωση: "+new Date().toLocaleTimeString("el-GR");render();drawChart();}catch(e){status.textContent="Αποτυχία λήψης τιμών ("+e.message+"). Δοκίμασε ξανά.";drawChart()}}
 async function refreshTechnical(){for(const a of Object.keys(ids)){try{const r=await fetch("https://api.coingecko.com/api/v3/coins/"+ids[a]+"/market_chart?vs_currency=gbp&days=7");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json(),vals=(d.prices||[]).map(x=>x[1]);if(vals.length<20)continue;const recent=vals.slice(-20),sma=recent.reduce((x,y)=>x+y,0)/recent.length;technicals[a]={price:prices[a]||vals[vals.length-1],sma,rsi:calcRSI(vals)};chartSeries[a]=vals.slice(-168);}catch(e){console.log("Technical data unavailable for",a,e.message)}}analyze();drawChart();save()}
 
 function drawChart(){
  const canvas=document.getElementById("priceChart");if(!canvas)return;
- const a=document.getElementById("chartAsset").value,base=chartSeries[a]||[];
- const vals=base.slice();if(prices[a]&&vals.length)vals[vals.length-1]=prices[a];
+ const a=document.getElementById("chartAsset").value,base=(chartSeries[a]&&chartSeries[a].length>1)?chartSeries[a]:(liveSeries[a]||[]);
+ const vals=base.slice();if(prices[a]&&vals.length){if(base===liveSeries[a]){if(vals[vals.length-1]!==prices[a])vals.push(prices[a]);}else vals[vals.length-1]=prices[a];}
  const status=document.getElementById("chartStatus"),changeEl=document.getElementById("chartChange"),currentEl=document.getElementById("chartCurrent");
  currentEl.textContent=prices[a]?fmt(prices[a]):"—";
- if(vals.length<2){status.textContent="Δεν έχουν φορτωθεί ακόμη αρκετά ιστορικά σημεία για "+a+".";changeEl.textContent="—";return}
+ if(vals.length<2){status.textContent="Συλλογή ζωντανών σημείων τιμής για "+a+"… Το γράφημα θα εμφανιστεί μόλις ληφθούν δύο ενημερώσεις.";changeEl.textContent="—";return}
  const first=vals[0],last=vals[vals.length-1],pct=(last/first-1)*100,up=pct>=0;
  changeEl.textContent=(up?"+":"")+pct.toFixed(2)+"%";changeEl.className=up?"positive":"negative";
  const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,rect.width),height=Math.max(180,rect.height);
