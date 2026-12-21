@@ -1,5 +1,10 @@
 name: Scheduled paper trader
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - "worker.js"
+      - ".github/workflows/paper-trader.yml"
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
