@@ -91,7 +91,7 @@ async function main() {
   agent("skeptic",blocked.length?"WARMING_UP":"OK",blocked.length?"Δεν εγκρίνει νέα σήματα πριν συμπληρωθούν 20 δείγματα.":"Έλεγξε την πληρότητα και τη συνέπεια των σημάτων.",{candidates:candidates.map(([a])=>a),waitingForSamples:blocked});
   // Agent 4 — Sizer: determine safe order capacity before the trader can act.
   const currentInvested=investedValue();
-  const capacity=Math.max(0,Math.min(ORDER_SIZE,MAX_POSITION-currentInvested,MAX_INVESTED-currentInvested,state.cash));
+  const capacity=Math.max(0,Math.min(ORDER_SIZE,MAX_INVESTED-currentInvested,state.cash));
   agent("sizer","OK","Υπολόγισε μέγεθος εντολής και διαθέσιμο όριο ρίσκου.",{orderGBP:round(capacity),maxPositionGBP:MAX_POSITION,maxInvestedGBP:MAX_INVESTED,currentInvestedGBP:round(currentInvested)});
   // Agent 6 — Risk: manage existing positions before considering new entries.
   if(state.dayKey!==today){state.dayKey=today;state.dayStartEquity=equity();}
@@ -123,9 +123,10 @@ async function main() {
       }
     }
   }
-  agent("trader",entry||exits?"TRADED":"WAIT",entry?"Placed one simulated buy order.":exits?"Managed open position exits; no new entry.":"No entry met all rules; no simulated order placed.",{entry,exits,openPositions:Object.keys(state.holdings)});
+  agent("trader",entry||exits?"TRADED":"WAIT",entry?"Έκανε μία εικονική αγορά.":exits?"Διαχειρίστηκε τις εξόδους των ανοιχτών θέσεων.":"Δεν υπήρχε έγκυρο σήμα· δεν έγινε εικονική εντολή.",{entry,exits,openPositions:Object.keys(state.holdings)});
   // Agent 7 — Diary: persist the complete account and agent audit trail.
   state.lastRun=now();
+  agent("diary","SAVED","Καταγράφει υπόλοιπο, θέσεις, συναλλαγές και αποτελέσματα agents.",{tradeCount:state.trades.length,openPositions:Object.keys(state.holdings).length});
   state.prices=prices;
   state.signals=signals;
   state.equity=round(equity());
