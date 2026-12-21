@@ -4,13 +4,13 @@
     "BTC": {
       "qty": 0.00014204545454545454,
       "entryPrice": 35200,
-      "peakPrice": 35200,
+      "peakPrice": 35295,
       "cost": 5
     },
     "ETH": {
       "qty": 0.004308339221396936,
       "entryPrice": 1160.54,
-      "peakPrice": 1160.54,
+      "peakPrice": 1164.06,
       "cost": 5
     },
     "SUI": {
@@ -22,7 +22,7 @@
     "HBAR": {
       "qty": 141.36337625502406,
       "entryPrice": 0.03536984,
-      "peakPrice": 0.035374,
+      "peakPrice": 0.03539106,
       "cost": 5
     }
   },
@@ -66,61 +66,66 @@
   ],
   "dayKey": "2026-12-21",
   "dayStartEquity": 100,
-  "lastRun": "2026-12-21T22:25:17.204Z",
+  "lastRun": "2026-12-21T22:44:15.291Z",
   "mode": "PAPER ONLY",
   "prices": {
-    "BTC": 35197,
-    "ETH": 1160.53,
-    "SUI": 0.441463,
-    "HBAR": 0.035374
+    "BTC": 35295,
+    "ETH": 1164.06,
+    "SUI": 0.441581,
+    "HBAR": 0.03539106
   },
   "signals": {
     "BTC": {
-      "price": 35197,
+      "price": 35295,
       "rsi": null,
       "sma": null
     },
     "ETH": {
-      "price": 1160.53,
+      "price": 1164.06,
       "rsi": null,
       "sma": null
     },
     "SUI": {
-      "price": 0.441463,
+      "price": 0.441581,
       "rsi": null,
       "sma": null
     },
     "HBAR": {
-      "price": 0.035374,
+      "price": 0.03539106,
       "rsi": null,
       "sma": null
     }
   },
-  "equity": 99.99731159,
-  "dailyPnl": -0.00268841,
+  "equity": 100.03018785,
+  "dailyPnl": 0.03018785,
   "priceHistory": {
     "BTC": [
       35223,
       35200,
-      35197
+      35197,
+      35295
     ],
     "ETH": [
       1160.1,
       1160.54,
-      1160.53
+      1160.53,
+      1164.06
     ],
     "SUI": [
       0.44162,
       0.441711,
-      0.441463
+      0.441463,
+      0.441581
     ],
     "HBAR": [
       0.03537887,
       0.03536984,
-      0.035374
+      0.035374,
+      0.03539106
     ]
   },
   "realizedPnl": 0,
-  "unrealizedPnl": -0.00268841,
-  "totalPnl": -0.00268841
+  "unrealizedPnl": 0.03018785,
+  "totalPnl": 0.03018785,
+  "engineVersion": "1.1.0"
 }
