@@ -6,7 +6,7 @@ on:
       - "worker.js"
       - ".github/workflows/paper-trader.yml"
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
