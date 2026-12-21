@@ -75,17 +75,18 @@ function sell(asset, price, reason) {
     else if(ret>=TAKE_PROFIT) sell(asset,p,"Take-profit 8%");
     else if(signals[asset].rsi!==null&&signals[asset].rsi>=65) sell(asset,p,"RSI exit >=65");
   }
-  // Buy only when oversold and price is above its 20-period average.
+  // Buy a measured oversold pullback: RSI below 30 and price no more than 3% below SMA20.
+  // This avoids the contradictory requirement that an oversold price must also be above its average.
   const dailyLoss=equity()-state.dayStartEquity;
   const invested=Object.entries(state.holdings).reduce((sum,[a,h])=>sum+h.qty*prices[a],0);
   if(dailyLoss>-DAILY_LOSS_LIMIT && invested<MAX_INVESTED){
     for(const asset of Object.keys(ASSETS)){
       const s=signals[asset];
-      if(!state.holdings[asset] && s.rsi!==null && s.rsi<35 && s.sma!==null && s.price>s.sma && state.cash>=ORDER_SIZE && invested+ORDER_SIZE<=MAX_INVESTED){
+      if(!state.holdings[asset] && s.rsi!==null && s.rsi<30 && s.sma!==null && s.price>=s.sma*0.97 && state.cash>=ORDER_SIZE && invested+ORDER_SIZE<=MAX_INVESTED){
         const qty=ORDER_SIZE/s.price;
         state.cash-=ORDER_SIZE;
         state.holdings[asset]={qty,entryPrice:s.price,peakPrice:s.price,cost:ORDER_SIZE};
-        record("BUY",asset,qty,s.price,"RSI <35 and price > SMA20");
+        record("BUY",asset,qty,s.price,"Oversold pullback: RSI <30 and within 3% of SMA20");
         break; // at most one new position per scheduled run
       }
     }
