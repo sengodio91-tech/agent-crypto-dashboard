@@ -22,6 +22,7 @@ state.realizedPnl = Number(state.realizedPnl ?? 0);
 state.dayKey ||= today;
 state.dayStartEquity = Number(state.dayStartEquity ?? INITIAL);
 state.lastRun = null;
+state.engineVersion = "1.1.0";
 const prices = {};
 const signals = {};
 
@@ -117,6 +118,8 @@ function sell(asset, price, reason) {
   state.unrealizedPnl=round(state.equity-INITIAL-state.realizedPnl);
   state.totalPnl=round(state.equity-INITIAL);
   state.mode="PAPER ONLY";
-  fs.writeFileSync(STATE_FILE,JSON.stringify(state,null,2)+"\n");
+  const serialized=JSON.stringify(state,null,2)+"\n";
+  fs.writeFileSync(STATE_FILE+".tmp",serialized);
+  fs.renameSync(STATE_FILE+".tmp",STATE_FILE);
   console.log(JSON.stringify({lastRun:state.lastRun,cash:state.cash,equity:state.equity,dailyPnl:state.dailyPnl,holdings:state.holdings,trades:state.trades.slice(-3)},null,2));
 })().catch(err=>{console.error(err);process.exit(1);});
