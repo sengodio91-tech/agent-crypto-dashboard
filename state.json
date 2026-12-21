@@ -66,42 +66,42 @@
   ],
   "dayKey": "2026-12-21",
   "dayStartEquity": 100,
-  "lastRun": "2026-12-21T23:35:45.480Z",
+  "lastRun": "2026-12-21T23:40:43.696Z",
   "mode": "PAPER ONLY",
   "prices": {
-    "BTC": 35080,
-    "ETH": 1156.69,
-    "SUI": 0.437101,
-    "HBAR": 0.03534034
+    "BTC": 35154,
+    "ETH": 1160.09,
+    "SUI": 0.43729,
+    "HBAR": 0.03533742
   },
   "signals": {
     "BTC": {
-      "price": 35080,
+      "price": 35154,
       "rsi": null,
       "sma": null,
-      "samples": 8
+      "samples": 9
     },
     "ETH": {
-      "price": 1156.69,
+      "price": 1160.09,
       "rsi": null,
       "sma": null,
-      "samples": 8
+      "samples": 9
     },
     "SUI": {
-      "price": 0.437101,
+      "price": 0.43729,
       "rsi": null,
       "sma": null,
-      "samples": 8
+      "samples": 9
     },
     "HBAR": {
-      "price": 0.03534034,
+      "price": 0.03533742,
       "rsi": null,
       "sma": null,
-      "samples": 8
+      "samples": 9
     }
   },
-  "equity": 99.91001378,
-  "dailyPnl": -0.08998622,
+  "equity": 99.93690012,
+  "dailyPnl": -0.06309988,
   "priceHistory": {
     "BTC": [
       35223,
@@ -111,7 +111,8 @@
       35279,
       35297,
       35233,
-      35080
+      35080,
+      35154
     ],
     "ETH": [
       1160.1,
@@ -121,7 +122,8 @@
       1162.46,
       1163.66,
       1158.34,
-      1156.69
+      1156.69,
+      1160.09
     ],
     "SUI": [
       0.44162,
@@ -131,7 +133,8 @@
       0.441726,
       0.441884,
       0.440305,
-      0.437101
+      0.437101,
+      0.43729
     ],
     "HBAR": [
       0.03537887,
@@ -141,12 +144,13 @@
       0.03535553,
       0.03536422,
       0.03529676,
-      0.03534034
+      0.03534034,
+      0.03533742
     ]
   },
   "realizedPnl": 0,
-  "unrealizedPnl": -0.08998622,
-  "totalPnl": -0.08998622,
+  "unrealizedPnl": -0.06309988,
+  "totalPnl": -0.06309988,
   "engineVersion": "2.1.0",
   "agents": {
     "scanner": {
@@ -162,7 +166,7 @@
         ],
         "source": "CoinGecko"
       },
-      "updatedAt": "2026-12-21T23:35:45.480Z"
+      "updatedAt": "2026-12-21T23:40:43.696Z"
     },
     "tide": {
       "name": "tide",
@@ -172,7 +176,7 @@
         "readyAssets": 0,
         "totalAssets": 4
       },
-      "updatedAt": "2026-12-21T23:35:45.480Z"
+      "updatedAt": "2026-12-21T23:40:43.696Z"
     },
     "skeptic": {
       "name": "skeptic",
@@ -187,7 +191,7 @@
           "HBAR"
         ]
       },
-      "updatedAt": "2026-12-21T23:35:45.480Z"
+      "updatedAt": "2026-12-21T23:40:43.696Z"
     },
     "sizer": {
       "name": "sizer",
@@ -197,9 +201,9 @@
         "orderGBP": 5,
         "maxPositionGBP": 10,
         "maxInvestedGBP": 40,
-        "currentInvestedGBP": 19.91001378
+        "currentInvestedGBP": 19.93690012
       },
-      "updatedAt": "2026-12-21T23:35:45.480Z"
+      "updatedAt": "2026-12-21T23:40:43.696Z"
     },
     "risk": {
       "name": "risk",
@@ -207,12 +211,12 @@
       "message": "Έλεγχος ημερήσιας ζημιάς και ορίων θέσεων πέρασε.",
       "details": {
         "exits": 0,
-        "dailyPnlGBP": -0.08998622,
+        "dailyPnlGBP": -0.06309988,
         "dailyLossLimitGBP": 3,
         "stopLossPct": 5,
         "takeProfitPct": 8
       },
-      "updatedAt": "2026-12-21T23:35:45.480Z"
+      "updatedAt": "2026-12-21T23:40:43.696Z"
     },
     "trader": {
       "name": "trader",
@@ -228,7 +232,7 @@
           "HBAR"
         ]
       },
-      "updatedAt": "2026-12-21T23:35:45.480Z"
+      "updatedAt": "2026-12-21T23:40:43.696Z"
     },
     "diary": {
       "name": "diary",
@@ -238,7 +242,7 @@
         "tradeCount": 4,
         "openPositions": 4
       },
-      "updatedAt": "2026-12-21T23:35:45.480Z"
+      "updatedAt": "2026-12-21T23:40:43.696Z"
     }
   },
   "agentHistory": [
@@ -613,6 +617,102 @@
             "openPositions": 4
           },
           "updatedAt": "2026-12-21T23:35:45.480Z"
+        }
+      }
+    },
+    {
+      "time": "2026-12-21T23:40:43.696Z",
+      "results": {
+        "scanner": {
+          "name": "scanner",
+          "status": "OK",
+          "message": "Σάρωσε 4 αγορές και έλαβε έγκυρες τιμές GBP.",
+          "details": {
+            "assets": [
+              "BTC",
+              "ETH",
+              "SUI",
+              "HBAR"
+            ],
+            "source": "CoinGecko"
+          },
+          "updatedAt": "2026-12-21T23:40:43.696Z"
+        },
+        "tide": {
+          "name": "tide",
+          "status": "OK",
+          "message": "Υπολόγισε RSI 14 και SMA 20 από αποθηκευμένα δείγματα.",
+          "details": {
+            "readyAssets": 0,
+            "totalAssets": 4
+          },
+          "updatedAt": "2026-12-21T23:40:43.696Z"
+        },
+        "skeptic": {
+          "name": "skeptic",
+          "status": "WARMING_UP",
+          "message": "Δεν εγκρίνει νέα σήματα πριν συμπληρωθούν 20 δείγματα.",
+          "details": {
+            "candidates": [],
+            "waitingForSamples": [
+              "BTC",
+              "ETH",
+              "SUI",
+              "HBAR"
+            ]
+          },
+          "updatedAt": "2026-12-21T23:40:43.696Z"
+        },
+        "sizer": {
+          "name": "sizer",
+          "status": "OK",
+          "message": "Υπολόγισε μέγεθος εντολής και διαθέσιμο όριο ρίσκου.",
+          "details": {
+            "orderGBP": 5,
+            "maxPositionGBP": 10,
+            "maxInvestedGBP": 40,
+            "currentInvestedGBP": 19.93690012
+          },
+          "updatedAt": "2026-12-21T23:40:43.696Z"
+        },
+        "risk": {
+          "name": "risk",
+          "status": "OK",
+          "message": "Έλεγχος ημερήσιας ζημιάς και ορίων θέσεων πέρασε.",
+          "details": {
+            "exits": 0,
+            "dailyPnlGBP": -0.06309988,
+            "dailyLossLimitGBP": 3,
+            "stopLossPct": 5,
+            "takeProfitPct": 8
+          },
+          "updatedAt": "2026-12-21T23:40:43.696Z"
+        },
+        "trader": {
+          "name": "trader",
+          "status": "WAIT",
+          "message": "Δεν υπήρχε έγκυρο σήμα· δεν έγινε εικονική εντολή.",
+          "details": {
+            "entry": null,
+            "exits": 0,
+            "openPositions": [
+              "BTC",
+              "ETH",
+              "SUI",
+              "HBAR"
+            ]
+          },
+          "updatedAt": "2026-12-21T23:40:43.696Z"
+        },
+        "diary": {
+          "name": "diary",
+          "status": "SAVED",
+          "message": "Καταγράφει υπόλοιπο, θέσεις, συναλλαγές και αποτελέσματα agents.",
+          "details": {
+            "tradeCount": 4,
+            "openPositions": 4
+          },
+          "updatedAt": "2026-12-21T23:40:43.696Z"
         }
       }
     }
