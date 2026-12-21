@@ -17,6 +17,7 @@ const state = JSON.parse(fs.readFileSync(STATE_FILE,"utf8"));
 state.holdings ||= {};
 state.trades ||= [];
 state.cash = Number(state.cash ?? INITIAL);
+state.realizedPnl = Number(state.realizedPnl ?? 0);
 state.dayKey ||= today;
 state.dayStartEquity = Number(state.dayStartEquity ?? INITIAL);
 state.lastRun = null;
@@ -50,6 +51,7 @@ function sell(asset, price, reason) {
   const h=state.holdings[asset]; if(!h) return;
   const qty=h.qty;
   state.cash += qty*price;
+  state.realizedPnl += qty*price - Number(h.cost ?? qty*h.entryPrice);
   record("SELL",asset,qty,price,reason);
   delete state.holdings[asset];
 }
@@ -93,6 +95,9 @@ function sell(asset, price, reason) {
   state.signals=signals;
   state.equity=round(equity());
   state.dailyPnl=round(state.equity-state.dayStartEquity);
+  state.realizedPnl=round(state.realizedPnl);
+  state.unrealizedPnl=round(state.equity-INITIAL-state.realizedPnl);
+  state.totalPnl=round(state.equity-INITIAL);
   state.mode="PAPER ONLY";
   fs.writeFileSync(STATE_FILE,JSON.stringify(state,null,2)+"\n");
   console.log(JSON.stringify({lastRun:state.lastRun,cash:state.cash,equity:state.equity,dailyPnl:state.dailyPnl,holdings:state.holdings,trades:state.trades.slice(-3)},null,2));
