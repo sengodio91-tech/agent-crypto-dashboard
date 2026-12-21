@@ -4,36 +4,53 @@
   "trades": [],
   "dayKey": "2026-12-21",
   "dayStartEquity": 100,
-  "lastRun": "2026-12-21T21:57:42.491Z",
+  "lastRun": "2026-12-21T22:18:05.808Z",
   "mode": "PAPER ONLY",
   "prices": {
-    "BTC": 35112,
-    "ETH": 1154.94,
-    "SUI": 0.43985,
-    "HBAR": 0.0352617
+    "BTC": 35223,
+    "ETH": 1160.1,
+    "SUI": 0.44162,
+    "HBAR": 0.03537887
   },
   "signals": {
     "BTC": {
-      "price": 35112,
-      "rsi": 24.362603050219334,
-      "sma": 35396.732283041194
+      "price": 35223,
+      "rsi": null,
+      "sma": null
     },
     "ETH": {
-      "price": 1154.94,
-      "rsi": 26.601000521001836,
-      "sma": 1167.1357208653708
+      "price": 1160.1,
+      "rsi": null,
+      "sma": null
     },
     "SUI": {
-      "price": 0.43985,
-      "rsi": 18.464774779842855,
-      "sma": 0.44713559390907776
+      "price": 0.44162,
+      "rsi": null,
+      "sma": null
     },
     "HBAR": {
-      "price": 0.0352617,
-      "rsi": 18.842031674299534,
-      "sma": 0.035725741380168596
+      "price": 0.03537887,
+      "rsi": null,
+      "sma": null
     }
   },
   "equity": 100,
-  "dailyPnl": 0
+  "dailyPnl": 0,
+  "priceHistory": {
+    "BTC": [
+      35223
+    ],
+    "ETH": [
+      1160.1
+    ],
+    "SUI": [
+      0.44162
+    ],
+    "HBAR": [
+      0.03537887
+    ]
+  },
+  "realizedPnl": 0,
+  "unrealizedPnl": 0,
+  "totalPnl": 0
 }
