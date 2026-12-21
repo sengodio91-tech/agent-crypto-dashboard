@@ -1,0 +1,61 @@
+// Always-on paper trading web process. Mount a persistent Railway volume at /data.
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { spawn } = require("child_process");
+const ROOT = __dirname;
+const DATA_DIR = process.env.DATA_DIR || "/data";
+const STATE_FILE = path.join(DATA_DIR,"state.json");
+const PORT = Number(process.env.PORT || 3000);
+const INTERVAL_MS = 60_000;
+let engineRunning = false;
+let lastEngineStart = null;
+let lastEngineExit = null;
+let lastEngineError = null;
+let lastEngineOutput = "";
+
+fs.mkdirSync(DATA_DIR,{recursive:true});
+if(!fs.existsSync(STATE_FILE)){
+  const seed=path.join(ROOT,"state.json");
+  if(fs.existsSync(seed)) fs.copyFileSync(seed,STATE_FILE);
+  else fs.writeFileSync(STATE_FILE,JSON.stringify({cash:100,holdings:{},trades:[],realizedPnl:0,dayStartEquity:100,dayKey:new Date().toISOString().slice(0,10),mode:"PAPER ONLY"},null,2));
+}
+function runEngine(){
+  if(engineRunning) return;
+  engineRunning=true;lastEngineStart=new Date().toISOString();lastEngineError=null;
+  const child=spawn(process.execPath,[path.join(ROOT,"worker.js")],{cwd:ROOT,env:{...process.env,STATE_FILE},stdio:["ignore","pipe","pipe"]});
+  let out="",err="";
+  child.stdout.on("data",b=>{out+=b.toString();});
+  child.stderr.on("data",b=>{err+=b.toString();});
+  child.on("close",code=>{
+    engineRunning=false;lastEngineExit=code;lastEngineOutput=out.slice(-5000);
+    if(code!==0)lastEngineError=(err||"Paper engine exited with code "+code).slice(-2000);
+    console.log(JSON.stringify({event:"paper-engine-finished",code,startedAt:lastEngineStart,finishedAt:new Date().toISOString(),error:lastEngineError}));
+  });
+  child.on("error",e=>{engineRunning=false;lastEngineExit=-1;lastEngineError=e.message;console.error(e);});
+}
+function json(res,status,data){
+  const body=JSON.stringify(data);
+  res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":"*"});
+  res.end(body);
+}
+const server=http.createServer((req,res)=>{
+  const url=new URL(req.url,"http://localhost");
+  if(req.method!=="GET"){res.writeHead(405);return res.end("Method not allowed");}
+  if(url.pathname==="/health")return json(res,200,{ok:true,engineRunning,lastEngineStart,lastEngineExit,lastEngineError});
+  if(url.pathname==="/api/status")return json(res,200,{ok:true,engineRunning,lastEngineStart,lastEngineExit,lastEngineError,lastEngineOutput,intervalMs:INTERVAL_MS,stateFile:STATE_FILE});
+  if(url.pathname==="/state.json"||url.pathname==="/api/state"){
+    try{return json(res,200,JSON.parse(fs.readFileSync(STATE_FILE,"utf8")));}catch(e){return json(res,503,{error:"Paper state unavailable",detail:e.message});}
+  }
+  const requested=url.pathname==="/"?"/index.html":url.pathname;
+  const file=path.resolve(ROOT,"."+requested);
+  if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);return res.end("Forbidden");}
+  fs.readFile(file,(err,data)=>{
+    if(err){res.writeHead(404);return res.end("Not found");}
+    const type=file.endsWith(".html")?"text/html; charset=utf-8":file.endsWith(".js")?"text/javascript; charset=utf-8":"application/octet-stream";
+    res.writeHead(200,{"content-type":type,"cache-control":"no-store"});res.end(data);
+  });
+});
+server.listen(PORT,"0.0.0.0",()=>console.log("Agent Crypto Dashboard listening on "+PORT+"; paper engine interval "+INTERVAL_MS+"ms"));
+runEngine();
+setInterval(runEngine,INTERVAL_MS);
