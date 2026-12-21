@@ -1,0 +1,13 @@
+{
+  "name": "agent-crypto-dashboard",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Always-on live-market paper trading dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
