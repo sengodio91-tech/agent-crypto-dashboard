@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent Crypto Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--line:#26334e;--muted:#9aabc6;--green:#35d39a;--red:#ff6b78;--blue:#7da7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172544 0,#0b1020 48%);color:#edf3ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1120px;margin:auto;padding:24px 16px 60px}.top{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(25px,5vw,38px);margin:0}.sub,.muted{color:var(--muted)}.sub{margin:7px 0 22px}.pill{border:1px solid #285b50;color:var(--green);padding:7px 11px;border-radius:30px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin:16px 0}.card{background:linear-gradient(145deg,#17223a,#111a2c);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 8px 28px #0002}
+.coin{font-size:13px;color:var(--muted)}.price{font-size:26px;font-weight:750;margin:9px 0 4px}.change{font-size:13px}h2{font-size:19px;margin:26px 0 12px}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.agent{background:#121b2e;border:1px solid var(--line);padding:13px;border-radius:12px}.agent b{display:block;margin-bottom:5px}.agent small{color:var(--muted);line-height:1.5}
+input,select{background:#0c1425;color:#fff;border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;font:inherit}button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--blue);color:#081225}button.secondary{background:#273650;color:#eaf0ff}button.sell{background:#ff8791;color:#271015}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end}.stats{display:flex;gap:24px;flex-wrap:wrap}.stats strong{font-size:22px;display:block;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}.tablewrap{overflow:auto}
+.notice{padding:12px;border-radius:10px;background:#332a16;color:#ffdc91;font-size:13px;margin-top:14px}.status{font-size:12px;color:var(--muted);margin-top:12px}.positive{color:var(--green)}.negative{color:var(--red)}
+@media(max-width:540px){main{padding:18px 12px}.price{font-size:23px}}
+</style></head><body><main>
+<div class="top"><div><h1>Agent Crypto Dashboard</h1><div class="sub">Live αγορά • Paper trading • Αρχικό κεφάλαιο £100</div></div><span class="pill">● PAPER MODE — ΧΩΡΙΣ ΠΡΑΓΜΑΤΙΚΕΣ ΕΝΤΟΛΕΣ</span></div>
+<div class="top"><span class="muted" id="updated">Σύνδεση με δημόσια δεδομένα αγοράς…</span><button class="secondary" id="refresh">Ανανέωση τώρα</button></div>
+<section class="grid">
+<div class="card"><div class="coin">BTC</div><div class="price" id="p-BTC">—</div><div class="change muted" id="c-BTC">Αναμονή δεδομένων</div></div>
+<div class="card"><div class="coin">ETH</div><div class="price" id="p-ETH">—</div><div class="change muted" id="c-ETH">Αναμονή δεδομένων</div></div>
+<div class="card"><div class="coin">SUI</div><div class="price" id="p-SUI">—</div><div class="change muted" id="c-SUI">Αναμονή δεδομένων</div></div>
+<div class="card"><div class="coin">HBAR</div><div class="price" id="p-HBAR">—</div><div class="change muted" id="c-HBAR">Αναμονή δεδομένων</div></div></section>
+<h2>Οι 7 AI ρόλοι</h2><div class="agents">
+<div class="agent"><b>1. Scanner</b><small>Παρακολουθεί BTC, ETH, SUI και HBAR για μεταβολές τιμών.</small></div>
+<div class="agent"><b>2. Tide</b><small>Εξετάζει την κατεύθυνση της αγοράς από τις πρόσφατες τιμές.</small></div>
+<div class="agent"><b>3. Skeptic</b><small>Ελέγχει αν ένα πιθανό σήμα έχει αδύναμα στοιχεία.</small></div>
+<div class="agent"><b>4. Sizer</b><small>Υπολογίζει μέγεθος θέσης με βάση το διαθέσιμο paper κεφάλαιο.</small></div>
+<div class="agent"><b>5. Trader</b><small>Καταγράφει μόνο εικονικές αγορές και πωλήσεις.</small></div>
+<div class="agent"><b>6. Risk</b><small>Παρακολουθεί έκθεση, διαθέσιμο υπόλοιπο και ζημιές.</small></div>
+<div class="agent"><b>7. Diary</b><small>Κρατά ιστορικό των εικονικών συναλλαγών.</small></div></div>
+<h2>Paper trading</h2><div class="card"><div class="stats"><div><span class="muted">Διαθέσιμα GBP</span><strong id="cash">£100.00</strong></div><div><span class="muted">Αξία χαρτοφυλακίου</span><strong id="total">£100.00</strong></div><div><span class="muted">Κέρδος / Ζημιά</span><strong id="pnl">£0.00</strong></div></div>
+<div class="controls" style="margin-top:18px"><label>Νόμισμα<select id="asset"><option>BTC</option><option>ETH</option><option>SUI</option><option>HBAR</option></select></label><label>Ποσό σε GBP<input id="amount" type="number" min="1" step="1" value="10"></label><button id="buy">Εικονική αγορά</button><button class="sell" id="sell">Εικονική πώληση</button></div>
+<div class="notice">Προσοχή: πρόκειται για προσομοίωση. Δεν συνδέεται με Phantom ή άλλο wallet και δεν στέλνει πραγματικές εντολές. Οι 7 ρόλοι είναι αρχικό πλαίσιο λειτουργίας, όχι ανεξάρτητοι AI agents που εκτελούν ήδη αυτόνομη στρατηγική.</div></div>
+<h2>Χαρτοφυλάκιο</h2><div class="card tablewrap"><table><thead><tr><th>Asset</th><th>Ποσότητα</th><th>Τρέχουσα αξία</th></tr></thead><tbody id="holdings"><tr><td colspan="3" class="muted">Δεν υπάρχουν θέσεις.</td></tr></tbody></table></div>
+<h2>Ιστορικό συναλλαγών</h2><div class="card tablewrap"><table><thead><tr><th>Ώρα</th><th>Ενέργεια</th><th>Asset</th><th>Ποσό</th><th>Τιμή</th></tr></thead><tbody id="history"><tr><td colspan="5" class="muted">Δεν υπάρχουν συναλλαγές.</td></tr></tbody></table></div>
+<div class="status" id="status">Τιμές από CoinGecko public API. Ενημέρωση περίπου κάθε 30 δευτερόλεπτα.</div></main>
+<script>
+const ids={BTC:"bitcoin",ETH:"ethereum",SUI:"sui",HBAR:"hedera-hashgraph"};
+let prices={},cash=100,holdings={},trades=[];
+const fmt=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:n<1?5:2}).format(n);
+async function refresh(){const status=document.getElementById("updated");status.textContent="Ενημέρωση δεδομένων…";try{
+const url="https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,sui,hedera-hashgraph&vs_currencies=gbp&include_24hr_change=true";
+const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();
+for(const s of Object.keys(ids)){const item=d[ids[s]];if(!item||!item.gbp)continue;prices[s]=item.gbp;document.getElementById("p-"+s).textContent=fmt(item.gbp);const ch=item.gbp_24h_change;const el=document.getElementById("c-"+s);el.textContent=(ch>=0?"+":"")+ch.toFixed(2)+"% · 24ω";el.className="change "+(ch>=0?"positive":"negative")}
+status.textContent="Τελευταία ενημέρωση: "+new Date().toLocaleTimeString("el-GR");render();
+}catch(e){status.textContent="Αποτυχία λήψης τιμών. Δοκίμασε ξανά αργότερα ("+e.message+")."}}
+function render(){let value=0,rows="";for(const s of Object.keys(holdings)){const q=holdings[s],v=q*(prices[s]||0);value+=v;rows+="<tr><td>"+s+"</td><td>"+q.toFixed(8)+"</td><td>"+fmt(v)+"</td></tr>"}
+document.getElementById("cash").textContent=fmt(cash);document.getElementById("total").textContent=fmt(cash+value);const pnl=cash+value-100,p=document.getElementById("pnl");p.textContent=(pnl>=0?"+":"")+fmt(pnl);p.className=pnl>=0?"positive":"negative";
+document.getElementById("holdings").innerHTML=rows||'<tr><td colspan="3" class="muted">Δεν υπάρχουν θέσεις.</td></tr>';
+document.getElementById("history").innerHTML=trades.length?trades.slice().reverse().map(t=>"<tr><td>"+t.time+"</td><td>"+t.side+"</td><td>"+t.asset+"</td><td>"+fmt(t.amount)+"</td><td>"+fmt(t.price)+"</td></tr>").join(""):'<tr><td colspan="5" class="muted">Δεν υπάρχουν συναλλαγές.</td></tr>'}
+function trade(side){const asset=document.getElementById("asset").value,amount=Number(document.getElementById("amount").value),price=prices[asset];if(!price){alert("Περίμενε να φορτώσει η τιμή.");return}if(!Number.isFinite(amount)||amount<=0){alert("Βάλε έγκυρο ποσό.");return}
+if(side==="BUY"){if(amount>cash){alert("Δεν υπάρχουν αρκετά GBP.");return}cash-=amount;holdings[asset]=(holdings[asset]||0)+amount/price}
+else{const q=amount/price;if(q>(holdings[asset]||0)){alert("Δεν έχεις αρκετή ποσότητα για πώληση.");return}holdings[asset]-=q;cash+=amount;if(holdings[asset]<1e-10)delete holdings[asset]}
+trades.push({time:new Date().toLocaleTimeString("el-GR"),side,asset,amount,price});render()}
+document.getElementById("refresh").onclick=refresh;document.getElementById("buy").onclick=()=>trade("BUY");document.getElementById("sell").onclick=()=>trade("SELL");refresh();setInterval(refresh,30000);
+</script></body></html>
