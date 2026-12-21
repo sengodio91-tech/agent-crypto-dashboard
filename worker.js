@@ -18,6 +18,7 @@ const state = JSON.parse(fs.readFileSync(STATE_FILE,"utf8"));
 state.holdings ||= {};
 state.trades ||= [];
 state.priceHistory ||= {};
+state.equityHistory ||= [];
 state.agents ||= {};
 state.initialCapital = Number(state.initialCapital ?? INITIAL);
 state.cash = Number(state.cash ?? INITIAL);
@@ -53,16 +54,17 @@ function equity() {
 function investedValue() {
   return Object.entries(state.holdings).reduce((sum,[a,h])=>sum+(h.qty||0)*(prices[a]||0),0);
 }
-function record(side,asset,qty,price,reason) {
-  state.trades.push({time:now(),side,asset,qty:round(qty),price:round(price),value:round(qty*price),reason});
+function record(side,asset,qty,price,reason,extra={}) {
+  state.trades.push({time:now(),side,asset,qty:round(qty),price:round(price),value:round(qty*price),reason,...extra});
   state.trades=state.trades.slice(-250);
 }
 function sell(asset,price,reason) {
   const h=state.holdings[asset]; if(!h) return false;
   const qty=h.qty;
   state.cash+=qty*price;
-  state.realizedPnl+=qty*price-Number(h.cost??qty*h.entryPrice);
-  record("SELL",asset,qty,price,reason);
+  const closedPnl=qty*price-Number(h.cost??qty*h.entryPrice);
+  state.realizedPnl+=closedPnl;
+  record("SELL",asset,qty,price,reason,{realizedPnlGBP:round(closedPnl)});
   delete state.holdings[asset];
   return true;
 }
@@ -145,6 +147,8 @@ async function main() {
   state.realizedPnl=round(state.realizedPnl);
   state.unrealizedPnl=round(state.equity-INITIAL-state.realizedPnl);
   state.totalPnl=round(state.equity-INITIAL);
+  state.equityHistory.push({time:state.lastRun,equity:state.equity});
+  state.equityHistory=state.equityHistory.slice(-2000);
   state.mode="PAPER ONLY";
   state.agents={...state.agents,...agentResults};
   state.agentHistory=[...(state.agentHistory||[]),{time:state.lastRun,results:agentResults}].slice(-100);
