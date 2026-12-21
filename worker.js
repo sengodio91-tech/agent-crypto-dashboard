@@ -19,11 +19,12 @@ state.holdings ||= {};
 state.trades ||= [];
 state.priceHistory ||= {};
 state.agents ||= {};
+state.initialCapital = Number(state.initialCapital ?? INITIAL);
 state.cash = Number(state.cash ?? INITIAL);
 state.realizedPnl = Number(state.realizedPnl ?? 0);
 state.dayKey ||= today;
 state.dayStartEquity = Number(state.dayStartEquity ?? INITIAL);
-state.engineVersion = "2.0.0";
+state.engineVersion = "2.1.0";
 const prices = {};
 const signals = {};
 const agentResults = {};
@@ -113,10 +114,20 @@ async function main() {
     for(const [asset,s] of candidates){
       const existing=state.holdings[asset]?state.holdings[asset].qty*prices[asset]:0;
       const order=Math.max(0,Math.min(ORDER_SIZE,MAX_POSITION-existing,MAX_INVESTED-investedAfterExits,state.cash));
-      if(!state.holdings[asset]&&order>=1){
+      if(order>=1){
         const qty=order/s.price;
         state.cash-=order;
-        state.holdings[asset]={qty,entryPrice:s.price,peakPrice:s.price,cost:order};
+        const existingHolding=state.holdings[asset];
+        if(existingHolding){
+          const oldQty=Number(existingHolding.qty)||0;
+          const oldEntry=Number(existingHolding.entryPrice)||s.price;
+          existingHolding.qty=oldQty+qty;
+          existingHolding.entryPrice=(oldQty*oldEntry+qty*s.price)/existingHolding.qty;
+          existingHolding.cost=(Number(existingHolding.cost)||oldQty*oldEntry)+order;
+          existingHolding.peakPrice=Math.max(Number(existingHolding.peakPrice)||s.price,s.price);
+        }else{
+          state.holdings[asset]={qty,entryPrice:s.price,peakPrice:s.price,cost:order};
+        }
         record("BUY",asset,qty,s.price,"Oversold pullback: RSI <30 and price within 3% of SMA20");
         entry={asset,amountGBP:round(order),reason:"RSI <30 + SMA20 filter"};
         break;
