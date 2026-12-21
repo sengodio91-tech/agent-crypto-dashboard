@@ -3,7 +3,7 @@
 const fs = require("fs");
 const API = "https://api.coingecko.com/api/v3";
 const ASSETS = { BTC:"bitcoin", ETH:"ethereum", SUI:"sui", HBAR:"hedera-hashgraph" };
-const STATE_FILE = "state.json";
+const STATE_FILE = process.env.STATE_FILE || "state.json";
 const INITIAL = 100;
 const ORDER_SIZE = 5;
 const MAX_POSITION = 10;
