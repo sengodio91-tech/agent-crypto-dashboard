@@ -71,6 +71,18 @@ function sell(asset, price, reason) {
     const sma=vals.length>=20?vals.slice(-20).reduce((a,b)=>a+b,0)/20:null;
     signals[asset]={price:p,rsi:rsi(vals),sma};
   }
+  // Start the £100 paper account with small, equal starter positions.
+  // This makes the portfolio genuinely exposed to live price moves from its first run.
+  if(state.trades.length===0 && Object.keys(state.holdings).length===0){
+    for(const asset of Object.keys(ASSETS)){
+      if(state.cash < ORDER_SIZE) break;
+      const price=prices[asset];
+      const qty=ORDER_SIZE/price;
+      state.cash-=ORDER_SIZE;
+      state.holdings[asset]={qty,entryPrice:price,peakPrice:price,cost:ORDER_SIZE};
+      record("BUY",asset,qty,price,"Initial diversified paper position");
+    }
+  }
   if(state.dayKey!==today){state.dayKey=today;state.dayStartEquity=equity();}
   // Manage open positions first: hard stop, take-profit, or overheated RSI.
   for(const [asset,h] of Object.entries({...state.holdings})){
