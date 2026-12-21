@@ -22,7 +22,7 @@
     "HBAR": {
       "qty": 141.36337625502406,
       "entryPrice": 0.03536984,
-      "peakPrice": 0.03536984,
+      "peakPrice": 0.035374,
       "cost": 5
     }
   },
@@ -66,57 +66,61 @@
   ],
   "dayKey": "2026-12-21",
   "dayStartEquity": 100,
-  "lastRun": "2026-12-21T22:22:21.839Z",
+  "lastRun": "2026-12-21T22:25:17.204Z",
   "mode": "PAPER ONLY",
   "prices": {
-    "BTC": 35200,
-    "ETH": 1160.54,
-    "SUI": 0.441711,
-    "HBAR": 0.03536984
+    "BTC": 35197,
+    "ETH": 1160.53,
+    "SUI": 0.441463,
+    "HBAR": 0.035374
   },
   "signals": {
     "BTC": {
-      "price": 35200,
+      "price": 35197,
       "rsi": null,
       "sma": null
     },
     "ETH": {
-      "price": 1160.54,
+      "price": 1160.53,
       "rsi": null,
       "sma": null
     },
     "SUI": {
-      "price": 0.441711,
+      "price": 0.441463,
       "rsi": null,
       "sma": null
     },
     "HBAR": {
-      "price": 0.03536984,
+      "price": 0.035374,
       "rsi": null,
       "sma": null
     }
   },
-  "equity": 100,
-  "dailyPnl": 0,
+  "equity": 99.99731159,
+  "dailyPnl": -0.00268841,
   "priceHistory": {
     "BTC": [
       35223,
-      35200
+      35200,
+      35197
     ],
     "ETH": [
       1160.1,
-      1160.54
+      1160.54,
+      1160.53
     ],
     "SUI": [
       0.44162,
-      0.441711
+      0.441711,
+      0.441463
     ],
     "HBAR": [
       0.03537887,
-      0.03536984
+      0.03536984,
+      0.035374
     ]
   },
   "realizedPnl": 0,
-  "unrealizedPnl": 0,
-  "totalPnl": 0
+  "unrealizedPnl": -0.00268841,
+  "totalPnl": -0.00268841
 }
