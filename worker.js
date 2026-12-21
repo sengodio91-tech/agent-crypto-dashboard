@@ -16,6 +16,7 @@ const today = new Date().toISOString().slice(0,10);
 const state = JSON.parse(fs.readFileSync(STATE_FILE,"utf8"));
 state.holdings ||= {};
 state.trades ||= [];
+state.priceHistory ||= {};
 state.cash = Number(state.cash ?? INITIAL);
 state.realizedPnl = Number(state.realizedPnl ?? 0);
 state.dayKey ||= today;
@@ -61,8 +62,12 @@ function sell(asset, price, reason) {
     const p=simple[id]?.gbp;
     if(!Number.isFinite(p)||p<=0) throw new Error("Missing GBP price for "+asset);
     prices[asset]=p;
-    const chart=await getJson(API+"/coins/"+id+"/market_chart?vs_currency=gbp&days=7");
-    const vals=(chart.prices||[]).map(x=>x[1]);
+    // Build indicators from our own scheduled GBP price samples.
+    // This avoids four market_chart calls per run, which were being rate-limited (HTTP 429).
+    const hist=state.priceHistory[asset] ||= [];
+    hist.push(p);
+    state.priceHistory[asset]=hist.slice(-100);
+    const vals=state.priceHistory[asset];
     const sma=vals.length>=20?vals.slice(-20).reduce((a,b)=>a+b,0)/20:null;
     signals[asset]={price:p,rsi:rsi(vals),sma};
   }
