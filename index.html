@@ -212,6 +212,8 @@ main{max-width:1800px;padding:10px 14px 16px;gap:10px}
 
 
 /* Twelve-agent inner orbit */
+.two-orbit-rings .orbit-agent[data-status="ACTIVE"] i,.two-orbit-rings .orbit-agent[data-status="TRADED"] i,.two-orbit-rings .orbit-agent[data-status="OK"] i{background:var(--green);box-shadow:0 0 8px var(--green)}
+.two-orbit-rings .orbit-agent[data-status="BLOCKED"] i{background:var(--red);box-shadow:0 0 8px var(--red)}
 .two-orbit-rings .orbit-agent{width:54px;height:44px;padding:2px;gap:1px}
 .two-orbit-rings .orbit-agent b{font-size:6.5px;line-height:1.05}
 .two-orbit-rings .orbit-agent small{font-size:5.5px;line-height:1.05}
@@ -432,7 +434,7 @@ async function account(){
   el("lastRun").textContent="Cloud engine: "+(s.lastRun?new Date(s.lastRun).toLocaleString():"—")+" · Engine "+(s.engineVersion||"");
   el("history").innerHTML=(s.trades||[]).slice().reverse().slice(0,15).map(t=>"<tr><td>"+new Date(t.time).toLocaleTimeString()+"</td><td class='"+(t.side==="BUY"?"up":"down")+"'>"+t.side+"</td><td>"+t.asset+"</td><td>"+(+t.qty).toFixed(6)+"</td><td>"+money(t.price)+"</td><td>"+(t.reason||"—")+"</td></tr>").join("")||"<tr><td colspan='6'>No trades</td></tr>";
   let names={scanner:"SCANNER",tide:"TIDE",skeptic:"SKEPTIC",sizer:"SIZER",trader:"TRADER",risk:"RISK",diary:"DIARY"};
-  el("agents").innerHTML=Object.entries(names).map(([id,n])=>{let a=s.agents?.[id]||{},good=["OK","SAVED","TRADED"].includes(a.status);return "<div class='agent'><i class='dot' style='background:"+(good?"var(--green)":a.status==="BLOCKED"?"var(--red)":"var(--orange)")+"'></i><div><b>"+n+"</b><small>"+(a.message||"Waiting for next cycle")+"</small></div><em>"+(a.status||"WAIT")+"</em></div>"}).join("");
+  el("agents").innerHTML=Object.entries(names).map(([id,n])=>{let a=s.agents?.[id]||{},good=["OK","SAVED","TRADED","ACTIVE"].includes(a.status);return "<div class='agent'><i class='dot' style='background:"+(good?"var(--green)":a.status==="BLOCKED"?"var(--red)":"var(--orange)")+"'></i><div><b>"+n+"</b><small>"+(a.message||"Waiting for next cycle")+"</small></div><em>"+(a.status||"WAIT")+"</em></div>"}).join("");
  }catch(e){el("lastRun").textContent="Cloud account unavailable: "+e.message}
 }
 document.querySelectorAll("[data-asset]").forEach(b=>b.onclick=()=>chooseAsset(b.dataset.asset));document.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{interval=b.dataset.tf;document.querySelectorAll("[data-tf]").forEach(x=>x.classList.toggle("active",x===b));getCandles();connectKlines()});
