@@ -2,7 +2,7 @@
 // Seven distinct software agents run in sequence. Paper trading only: no wallet or real orders.
 const fs = require("fs");
 const API = "https://api.coingecko.com/api/v3";
-const ASSETS = { BTC:"bitcoin", ETH:"ethereum", SUI:"sui", HBAR:"hedera-hashgraph" };
+const ASSETS = { BTC:"bitcoin", ETH:"ethereum", SOL:"solana", SUI:"sui", HBAR:"hedera-hashgraph", XRP:"ripple", LINK:"chainlink", AVAX:"avalanche-2", DOGE:"dogecoin", LTC:"litecoin" };
 const STATE_FILE = process.env.STATE_FILE || "state.json";
 const INITIAL = 100;
 const ORDER_SIZE = 5;
@@ -31,7 +31,7 @@ state.dayKey ||= today;
 state.dayStartEquity = Number(state.dayStartEquity ?? INITIAL);
 state.lastTradeAt ||= {};
 state.dailyBuyCount = Number(state.dailyBuyCount ?? 0);
-state.engineVersion = "2.2.0";
+state.engineVersion = "2.3.0";
 const prices = {};
 const signals = {};
 const agentResults = {};
@@ -87,7 +87,7 @@ async function main() {
     if(!Number.isFinite(p)||p<=0) throw new Error("Missing GBP price for "+asset);
     prices[asset]=p;
   }
-  agent("scanner","OK","Σάρωσε 4 αγορές και έλαβε έγκυρες τιμές GBP.",{assets:Object.keys(ASSETS),source:"CoinGecko"});
+  agent("scanner","OK","Σάρωσε 10 αγορές και έλαβε έγκυρες τιμές GBP.",{assets:Object.keys(ASSETS),source:"CoinGecko"});
   // Agent 2 — Tide: update indicators using one-minute persisted market samples.
   for(const asset of Object.keys(ASSETS)){
     const hist=state.priceHistory[asset] ||= [];
@@ -98,15 +98,17 @@ async function main() {
     signals[asset]={price:prices[asset],rsi:rsi(vals),sma,samples:vals.length};
   }
   const warm=Object.values(signals).filter(x=>x.rsi!==null&&x.sma!==null).length;
-  agent("tide","OK","Υπολόγισε RSI 14 και SMA 20 από αποθηκευμένα δείγματα.",{readyAssets:warm,totalAssets:4});
+  agent("tide","OK","Υπολόγισε RSI 14 και SMA 20 από αποθηκευμένα δείγματα.",{readyAssets:warm,totalAssets:Object.keys(ASSETS).length});
   // Agent 3 — Skeptic: block entries when the sample window is incomplete or indicators disagree.
   const candidates=Object.entries(signals).filter(([a,s])=>
-    s.rsi!==null && s.sma!==null && s.rsi<30 &&
-    Math.abs(s.price-s.sma)/s.sma<=0.03 &&
-    Date.now()-Number(state.lastTradeAt[a]||0)>=COOLDOWN_MS
-  );
+    s.rsi!==null && s.sma!==null && s.rsi<35 &&
+    Math.abs(s.price-s.sma)/s.sma<=0.04 &&
+    Date.now()-Number(state.lastTradeAt[a]||0)>=COOLDOWN_MS &&
+    !state.holdings[a]
+  ).map(([asset,s])=>({asset,...s,score:(35-s.rsi)*2+Math.max(0,4-Math.abs(s.price-s.sma)/s.sma*100)*2}))
+   .sort((a,b)=>b.score-a.score);
   const blocked=Object.entries(signals).filter(([a,s])=>s.rsi===null||s.sma===null).map(([a])=>a);
-  agent("skeptic",blocked.length?"WARMING_UP":"OK",blocked.length?"Δεν εγκρίνει νέα σήματα πριν συμπληρωθούν 20 δείγματα.":"Έλεγξε την πληρότητα και τη συνέπεια των σημάτων.",{candidates:candidates.map(([a])=>a),waitingForSamples:blocked,entryRule:"RSI <30 and absolute distance from SMA20 <=3%",cooldownMinutes:30});
+  agent("skeptic",blocked.length?"WARMING_UP":"OK",candidates.length?"Σύγκρινε τα σήματα και ταξινόμησε τις καλύτερες ευκαιρίες.":"Δεν βρέθηκε ακόμη έγκυρη ευκαιρία.",{rankedCandidates:candidates.map((c,i)=>({rank:i+1,asset:c.asset,score:round(c.score),rsi:round(c.rsi),distanceFromSmaPct:round(Math.abs(c.price-c.sma)/c.sma*100)})),waitingForSamples:blocked,entryRule:"RSI <35 and within 4% of SMA20; best score wins",cooldownMinutes:30});
   // Agent 4 — Sizer: determine safe order capacity before the trader can act.
   const currentInvested=investedValue();
   const capacity=Math.max(0,Math.min(ORDER_SIZE,MAX_INVESTED-currentInvested,state.cash));
@@ -128,7 +130,8 @@ async function main() {
   let entry=null;
   const investedAfterExits=investedValue();
   if(riskAllowed && state.dailyBuyCount<MAX_DAILY_BUYS){
-    for(const [asset,s] of candidates){
+    for(const candidate of candidates){
+      const asset=candidate.asset,s=candidate;
       const existing=state.holdings[asset]?state.holdings[asset].qty*prices[asset]:0;
       const order=Math.max(0,Math.min(ORDER_SIZE,MAX_POSITION-existing,MAX_INVESTED-investedAfterExits,state.cash));
       if(order>=1){
@@ -149,13 +152,13 @@ async function main() {
         }else{
           state.holdings[asset]={qty,entryPrice:executionPrice,peakPrice:executionPrice,cost:order};
         }
-        record("BUY",asset,qty,executionPrice,"Oversold pullback: RSI <30 and within 3% of SMA20",{feeGBP:round(fee),referencePrice:round(s.price),slippagePct:SLIPPAGE_RATE*100});
-        entry={asset,amountGBP:round(order),reason:"RSI <30 + SMA20 filter",feeGBP:round(fee),executionPrice:round(executionPrice)};
+        record("BUY",asset,qty,executionPrice,"Top-ranked pullback: RSI <35 and within 4% of SMA20",{feeGBP:round(fee),referencePrice:round(s.price),slippagePct:SLIPPAGE_RATE*100});
+        entry={asset,amountGBP:round(order),reason:"Top-ranked RSI/SMA opportunity",score:round(candidate.score),feeGBP:round(fee),executionPrice:round(executionPrice)};
         break;
       }
     }
   }
-  agent("trader",entry||exits?"TRADED":"WAIT",entry?"Έκανε μία εικονική αγορά.":exits?"Διαχειρίστηκε τις εξόδους των ανοιχτών θέσεων.":"Δεν υπήρχε έγκυρο σήμα· δεν έγινε εικονική εντολή.",{entry,exits,openPositions:Object.keys(state.holdings),dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
+  agent("trader",entry||exits?"TRADED":"WAIT",entry?"Επέλεξε την κορυφαία βαθμολογημένη ευκαιρία για μία εικονική αγορά.":exits?"Διαχειρίστηκε τις εξόδους των ανοιχτών θέσεων.":"Δεν υπήρχε έγκυρο σήμα· δεν έγινε εικονική εντολή.",{entry,exits,rankedCandidates:candidates.slice(0,5).map(c=>({asset:c.asset,score:round(c.score),rsi:round(c.rsi)})),openPositions:Object.keys(state.holdings),dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
   // Agent 7 — Diary: persist the complete account and agent audit trail.
   state.lastRun=now();
   agent("diary","SAVED","Καταγράφει υπόλοιπο, θέσεις, συναλλαγές και αποτελέσματα agents.",{tradeCount:state.trades.length,openPositions:Object.keys(state.holdings).length});
