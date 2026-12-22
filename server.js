@@ -42,7 +42,7 @@ function json(res,status,data){
   res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":"*"});
   res.end(body);
 }
-const server=http.createServer((req,res)=>{
+const server=http.createServer(async (req,res)=>{
   const url=new URL(req.url,"http://localhost");
   if(req.method!=="GET"){res.writeHead(405);return res.end("Method not allowed");}
   if(url.pathname==="/health")return json(res,200,{ok:true,engineRunning,lastEngineStart,lastEngineExit,lastEngineError});
