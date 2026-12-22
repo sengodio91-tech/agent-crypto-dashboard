@@ -151,7 +151,7 @@ async function main() {
     }
     if(!fresh) throw new Error(feedErrors.join(" | ")||"All news feeds unavailable");
     const headlines=fresh.headlines;
-    const riskWords=/hack|exploit|lawsuit|ban|halt|outage|liquidat|sec\\s|regulat|breach|bankrupt|attack|sanction|investigation/i;
+    const riskWords=/hack|exploit|lawsuit|ban|halt|outage|liquidat|sec\s|regulat|breach|bankrupt|attack|sanction|investigation/i;
     const flagged=headlines.filter(t=>riskWords.test(t));
     state.news={lastSuccessAt:now(),headlines,flaggedHeadlines:flagged.slice(0,8),headlineCount:headlines.length,source:fresh.source,lastError:null,feedErrors};
     const warning=flagged.length>0;
