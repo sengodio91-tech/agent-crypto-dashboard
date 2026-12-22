@@ -23,7 +23,7 @@ state.holdings ||= {};
 state.trades ||= [];
 state.priceHistory ||= {};
 state.equityHistory ||= [];
-state.agents ||= {};
+state.agents ||= {};\nstate.news ||= {lastSuccessAt:null,headlines:[],flaggedHeadlines:[],headlineCount:0,source:"CoinDesk RSS"};
 state.initialCapital = Number(state.initialCapital ?? INITIAL);
 state.cash = Number(state.cash ?? INITIAL);
 state.realizedPnl = Number(state.realizedPnl ?? 0);
@@ -126,17 +126,25 @@ async function main() {
   const dailyPnlBeforeEntry=equity()-state.dayStartEquity;
   const riskAllowed=dailyPnlBeforeEntry>-DAILY_LOSS_LIMIT;
   agent("risk",riskAllowed?"OK":"BLOCKED",riskAllowed?"Έλεγχος ημερήσιας ζημιάς και ορίων θέσεων πέρασε.":"Μπλοκαρίστηκαν νέες αγορές λόγω ημερήσιου ορίου ζημιάς.",{exits,dailyPnlGBP:round(dailyPnlBeforeEntry),dailyLossLimitGBP:DAILY_LOSS_LIMIT,stopLossPct:5,takeProfitPct:8,feePctPerSide:FEE_RATE*100,slippagePctPerSide:SLIPPAGE_RATE*100,dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
-  // Agent 8 — News: read a public RSS feed; headlines are risk context, not trade triggers.
+  // Agent 8 — News: persist last-known-good RSS data and distinguish risk from outages.
+  state.news ||= {lastSuccessAt:null,headlines:[],flaggedHeadlines:[],headlineCount:0,source:"CoinDesk RSS"};
+  const decodeXml=s=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
   try {
     const response=await fetch("https://www.coindesk.com/arc/outboundfeeds/rss/",{headers:{"user-agent":"AgentCryptoPaperDashboard/1.0"},signal:AbortSignal.timeout(8000)});
     if(!response.ok) throw new Error("News feed HTTP "+response.status);
     const xml=await response.text();
-    const headlines=[...xml.matchAll(/<item[\s\S]*?<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>[\s\S]*?<\/item>/gi)].slice(0,20).map(m=>m[1].replace(/<[^>]+>/g," ").trim());
-    const riskWords=/hack|exploit|lawsuit|ban|halt|outage|liquidat|sec |regulat|breach|bankrupt|attack/i;
+    const items=[...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].slice(0,30);
+    const headlines=items.map(item=>decodeXml(item[0].match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||"")).filter(Boolean).slice(0,20);
+    if(!headlines.length) throw new Error("RSS returned no readable headlines");
+    const riskWords=/hack|exploit|lawsuit|ban|halt|outage|liquidat|sec\s|regulat|breach|bankrupt|attack|sanction|investigation/i;
     const flagged=headlines.filter(t=>riskWords.test(t));
-    agent("news",headlines.length?"OK":"WARMING_UP",headlines.length?"Παρακολουθεί δημόσιες crypto ειδήσεις και επισημαίνει πιθανούς κινδύνους.":"Η ροή ειδήσεων δεν επέστρεψε τίτλους.",{source:"CoinDesk RSS",headlineCount:headlines.length,flaggedHeadlines:flagged.slice(0,5),latestHeadlines:headlines.slice(0,5),tradeImpact:"risk context only; no automatic buy/sell"});
+    state.news={lastSuccessAt:now(),headlines,flaggedHeadlines:flagged.slice(0,8),headlineCount:headlines.length,source:"CoinDesk RSS",lastError:null};
+    const warning=flagged.length>0;
+    agent("news",warning?"WARNING":"OK",warning?"Εντόπισε τίτλους ειδήσεων με πιθανούς κινδύνους· δεν ενεργοποιούν αυτόματα συναλλαγές.":"Η ροή ειδήσεων λειτουργεί κανονικά· δεν εντοπίστηκαν τίτλοι υψηλού κινδύνου.",{...state.news,latestHeadlines:headlines.slice(0,5),tradeImpact:"risk context only; no automatic buy/sell"});
   } catch(e) {
-    agent("news","WARMING_UP","Η δημόσια ροή ειδήσεων δεν είναι διαθέσιμη σε αυτόν τον κύκλο.",{source:"CoinDesk RSS",error:e.message});
+    const hasPrevious=Boolean(state.news.lastSuccessAt&&state.news.headlineCount);
+    state.news.lastError=e.message;
+    agent("news",hasPrevious?"WARNING":"OFFLINE",hasPrevious?"Η ροή ειδήσεων δεν ανανεώθηκε· εμφανίζονται τα τελευταία επιτυχημένα δεδομένα.":"Δεν είναι δυνατή η σύνδεση ή ανάγνωση της ροής ειδήσεων.",{...state.news,error:e.message,stale:hasPrevious,tradeImpact:"risk context only; no automatic buy/sell"});
   }
 
   // Agent 9 — Correlation: compare recent one-minute returns across assets.
