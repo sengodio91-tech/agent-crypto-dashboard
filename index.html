@@ -498,46 +498,36 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
 (async()=>{initChart();await fxRate();connectTicker();await getCandles();connectKlines();connectDepth();connectTrades();await account();setInterval(fxRate,600000);setInterval(getCandles,60000);setInterval(account,30000)})();
 
 
-/* Original synthesized ambient loop with iOS-friendly user-gesture start. */
-(function setupDashboardMusic(){
+/* Two short mechanical clicks only — no melody or background music. */
+(function setupClickSound(){
  const button=document.getElementById("musicToggle");if(!button)return;
- let ctx=null,master=null,playing=false,timer=null,step=0;
- const notes=[261.63,329.63,392,493.88,392,329.63,293.66,392,440,392,329.63,293.66];
- function note(freq,at,dur,vol,wave){
-  const o=ctx.createOscillator(),g=ctx.createGain();
-  o.type=wave;o.frequency.setValueAtTime(freq,at);
-  g.gain.setValueAtTime(.0001,at);
-  g.gain.exponentialRampToValueAtTime(vol,at+.035);
-  g.gain.setTargetAtTime(.0001,at+dur*.72,.12);
-  o.connect(g);g.connect(master);o.start(at);o.stop(at+dur+.2);
- }
- function playStep(){
-  if(!playing||!ctx||ctx.state!=="running")return;
-  const t=ctx.currentTime+0.03,n=notes[step%notes.length];
-  note(n,t,1.15,.13,"triangle");
-  note(n/2,t,1.8,.075,"sine");
-  if(step%2===0)note(n*1.5,t+.06,1.1,.035,"sine");
-  step++;
+ let ctx=null,playing=false,timer=null;
+ function click(){
+  if(!ctx||ctx.state!=="running")return;
+  const length=Math.floor(ctx.sampleRate*.035),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  source.buffer=buffer;filter.type="highpass";filter.frequency.value=1800;
+  gain.gain.setValueAtTime(.0001,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.32,ctx.currentTime+.002);
+  gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.032);
+  source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);source.start();
  }
  async function start(){
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC){button.textContent="AUDIO NOT SUPPORTED";return;}
-  if(!ctx){
-   ctx=new AC();
-   master=ctx.createGain();master.gain.value=.72;master.connect(ctx.destination);
-  }
+  if(!ctx)ctx=new AC();
   await ctx.resume();
   if(ctx.state!=="running"){button.textContent="TAP TO ENABLE SOUND";return;}
   playing=true;button.setAttribute("aria-pressed","true");
-  button.textContent="♫ MUSIC ON";button.style.color="#20c997";button.style.borderColor="#20c997";
-  /* Audible confirmation tone, then the ambient sequence. */
-  note(523.25,ctx.currentTime+.02,.42,.16,"sine");
-  playStep();timer=setInterval(playStep,720);
+  button.textContent="CLICK ON";button.style.color="#20c997";button.style.borderColor="#20c997";
+  click();setTimeout(()=>{if(playing)click();},180);
+  timer=setInterval(()=>{if(playing){click();setTimeout(()=>{if(playing)click();},180);}},1100);
  }
  function stop(){
   playing=false;if(timer){clearInterval(timer);timer=null;}
   if(ctx&&ctx.state==="running")ctx.suspend();
-  button.setAttribute("aria-pressed","false");button.textContent="♫ MUSIC OFF";
+  button.setAttribute("aria-pressed","false");button.textContent="CLICK OFF";
   button.style.color="#f0cf66";button.style.borderColor="#8b7134";
  }
  button.addEventListener("click",()=>{if(playing)stop();else start().catch(()=>{button.textContent="TAP TO ENABLE SOUND";});});
