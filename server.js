@@ -24,15 +24,18 @@ function runEngine(){
   if(engineRunning) return;
   engineRunning=true;lastEngineStart=new Date().toISOString();lastEngineError=null;
   const child=spawn(process.execPath,[path.join(ROOT,"worker.js")],{cwd:ROOT,env:{...process.env,STATE_FILE},stdio:["ignore","pipe","pipe"]});
-  let out="",err="";
-  child.stdout.on("data",b=>{out+=b.toString();});
-  child.stderr.on("data",b=>{err+=b.toString();});
+  let out="",err="",timedOut=false;
+  console.log(JSON.stringify({event:"paper-engine-started",startedAt:lastEngineStart}));
+  const timeout=setTimeout(()=>{timedOut=true;lastEngineError="Paper engine exceeded 45-second timeout";child.kill("SIGKILL");},45_000);
+  child.stdout.on("data",b=>{const chunk=b.toString();out+=chunk;console.log("[paper-engine] "+chunk.trimEnd());});
+  child.stderr.on("data",b=>{const chunk=b.toString();err+=chunk;console.error("[paper-engine] "+chunk.trimEnd());});
   child.on("close",code=>{
+    clearTimeout(timeout);
     engineRunning=false;lastEngineExit=code;lastEngineOutput=out.slice(-5000);
-    if(code!==0)lastEngineError=(err||"Paper engine exited with code "+code).slice(-2000);
-    console.log(JSON.stringify({event:"paper-engine-finished",code,startedAt:lastEngineStart,finishedAt:new Date().toISOString(),error:lastEngineError}));
+    if(code!==0)lastEngineError=(timedOut?"Paper engine exceeded 45-second timeout":err||"Paper engine exited with code "+code).slice(-2000);
+    console.log(JSON.stringify({event:"paper-engine-finished",code,startedAt:lastEngineStart,finishedAt:new Date().toISOString(),error:lastEngineError,output:lastEngineOutput.slice(-1000)}));
   });
-  child.on("error",e=>{engineRunning=false;lastEngineExit=-1;lastEngineError=e.message;console.error(e);});
+  child.on("error",e=>{clearTimeout(timeout);engineRunning=false;lastEngineExit=-1;lastEngineError=e.message;console.error(e);});
 }
 function json(res,status,data){
   const body=JSON.stringify(data);
