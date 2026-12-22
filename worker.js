@@ -127,25 +127,39 @@ async function main() {
   const dailyPnlBeforeEntry=equity()-state.dayStartEquity;
   const riskAllowed=dailyPnlBeforeEntry>-DAILY_LOSS_LIMIT;
   agent("risk",riskAllowed?"OK":"BLOCKED",riskAllowed?"Έλεγχος ημερήσιας ζημιάς και ορίων θέσεων πέρασε.":"Μπλοκαρίστηκαν νέες αγορές λόγω ημερήσιου ορίου ζημιάς.",{exits,dailyPnlGBP:round(dailyPnlBeforeEntry),dailyLossLimitGBP:DAILY_LOSS_LIMIT,stopLossPct:5,takeProfitPct:8,feePctPerSide:FEE_RATE*100,slippagePctPerSide:SLIPPAGE_RATE*100,dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
-  // Agent 8 — News: persist last-known-good RSS data and distinguish risk from outages.
-  state.news ||= {lastSuccessAt:null,headlines:[],flaggedHeadlines:[],headlineCount:0,source:"CoinDesk RSS"};
-  const decodeXml=s=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+  // Agent 8 — News: try multiple public RSS feeds and preserve last-known-good data.
+  state.news ||= {lastSuccessAt:null,headlines:[],flaggedHeadlines:[],headlineCount:0,source:"RSS"};
+  const decodeXml=s=>s.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim();
   try {
-    const response=await fetch("https://www.coindesk.com/arc/outboundfeeds/rss/",{headers:{"user-agent":"AgentCryptoPaperDashboard/1.0"},signal:AbortSignal.timeout(8000)});
-    if(!response.ok) throw new Error("News feed HTTP "+response.status);
-    const xml=await response.text();
-    const items=[...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].slice(0,30);
-    const headlines=items.map(item=>decodeXml(item[0].match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||"")).filter(Boolean).slice(0,20);
-    if(!headlines.length) throw new Error("RSS returned no readable headlines");
-    const riskWords=/hack|exploit|lawsuit|ban|halt|outage|liquidat|sec\s|regulat|breach|bankrupt|attack|sanction|investigation/i;
+    const feeds=[
+      {name:"Cointelegraph RSS",url:"https://cointelegraph.com/rss"},
+      {name:"CryptoSlate RSS",url:"https://cryptoslate.com/feed/"},
+      {name:"CoinDesk RSS",url:"https://www.coindesk.com/arc/outboundfeeds/rss/"}
+    ];
+    let fresh=null,feedErrors=[];
+    for(const feed of feeds){
+      try{
+        const response=await fetch(feed.url,{headers:{"user-agent":"Mozilla/5.0 AgentCryptoPaperDashboard/1.0","accept":"application/rss+xml, application/atom+xml, application/xml, text/xml"},signal:AbortSignal.timeout(6000)});
+        if(!response.ok) throw new Error("HTTP "+response.status);
+        const xml=await response.text();
+        const items=[...xml.matchAll(/<(item|entry)\\b[\\s\\S]*?<\\/\\1>/gi)].slice(0,30);
+        const headlines=items.map(item=>decodeXml(item[0].match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]||"")).filter(Boolean).slice(0,20);
+        if(!headlines.length) throw new Error("No readable headlines");
+        fresh={headlines,source:feed.name};
+        break;
+      }catch(e){feedErrors.push(feed.name+": "+e.message);}
+    }
+    if(!fresh) throw new Error(feedErrors.join(" | ")||"All news feeds unavailable");
+    const headlines=fresh.headlines;
+    const riskWords=/hack|exploit|lawsuit|ban|halt|outage|liquidat|sec\\s|regulat|breach|bankrupt|attack|sanction|investigation/i;
     const flagged=headlines.filter(t=>riskWords.test(t));
-    state.news={lastSuccessAt:now(),headlines,flaggedHeadlines:flagged.slice(0,8),headlineCount:headlines.length,source:"CoinDesk RSS",lastError:null};
+    state.news={lastSuccessAt:now(),headlines,flaggedHeadlines:flagged.slice(0,8),headlineCount:headlines.length,source:fresh.source,lastError:null,feedErrors};
     const warning=flagged.length>0;
     agent("news",warning?"WARNING":"OK",warning?"Εντόπισε τίτλους ειδήσεων με πιθανούς κινδύνους· δεν ενεργοποιούν αυτόματα συναλλαγές.":"Η ροή ειδήσεων λειτουργεί κανονικά· δεν εντοπίστηκαν τίτλοι υψηλού κινδύνου.",{...state.news,latestHeadlines:headlines.slice(0,5),tradeImpact:"risk context only; no automatic buy/sell"});
   } catch(e) {
     const hasPrevious=Boolean(state.news.lastSuccessAt&&state.news.headlineCount);
     state.news.lastError=e.message;
-    agent("news",hasPrevious?"WARNING":"OFFLINE",hasPrevious?"Η ροή ειδήσεων δεν ανανεώθηκε· εμφανίζονται τα τελευταία επιτυχημένα δεδομένα.":"Δεν είναι δυνατή η σύνδεση ή ανάγνωση της ροής ειδήσεων.",{...state.news,error:e.message,stale:hasPrevious,tradeImpact:"risk context only; no automatic buy/sell"});
+    agent("news",hasPrevious?"WARNING":"OFFLINE",hasPrevious?"Η ροή ειδήσεων δεν ανανεώθηκε· εμφανίζονται τα τελευταία επιτυχημένα δεδομένα.":"Δεν είναι δυνατή η σύνδεση ή ανάγνωση καμίας διαθέσιμης ροής ειδήσεων.",{...state.news,error:e.message,stale:hasPrevious,tradeImpact:"risk context only; no automatic buy/sell"});
   }
 
   // Agent 9 — Correlation: compare recent one-minute returns across assets.
