@@ -291,7 +291,7 @@ function renderDesk(s){
  el("deskPositionQty").textContent=pos?qty.toFixed(6):"—";
  const cash=Number(s.cash)||0,allValue=holdings.reduce((v,[a,p])=>v+(Number(p.qty)||0)*(Number(px[a])||Number(s.prices?.[a])||Number(p.entryPrice)||0),0);
  const net=cash+allValue-(Number(s.initialCapital)||100);
- el("headerPnl").textContent=(net>=0?"+":"")+money(net);el("headerPnl").style.color=net>=0?"#f2d16c":"#ed6570";el("headerBalance").textContent=money(equity);el("headerTrades").textContent=String(trades.length);
+ el("headerPnl").textContent=(net>=0?"+":"")+money(net);el("headerPnl").style.color=net>=0?"#f2d16c":"#ed6570";el("headerBalance").textContent=money(cash+allValue);el("headerTrades").textContent=String(trades.length);
  el("deskNetPnl").textContent=(net>=0?"+":"")+money(net);
  el("deskNetPnl").style.color=net>=0?"#28c99a":"#ed6570";
  const rsi=el("rsiValue")?.textContent||"—",sma=el("emaValue")?.textContent||"—",depth=el("spread")?.textContent||"—";
