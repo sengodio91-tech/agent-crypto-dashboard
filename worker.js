@@ -129,7 +129,7 @@ async function main() {
   agent("risk",riskAllowed?"OK":"BLOCKED",riskAllowed?"Έλεγχος ημερήσιας ζημιάς και ορίων θέσεων πέρασε.":"Μπλοκαρίστηκαν νέες αγορές λόγω ημερήσιου ορίου ζημιάς.",{exits,dailyPnlGBP:round(dailyPnlBeforeEntry),dailyLossLimitGBP:DAILY_LOSS_LIMIT,stopLossPct:5,takeProfitPct:8,feePctPerSide:FEE_RATE*100,slippagePctPerSide:SLIPPAGE_RATE*100,dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
   // Agent 8 — News: try multiple public RSS feeds and preserve last-known-good data.
   state.news ||= {lastSuccessAt:null,headlines:[],flaggedHeadlines:[],headlineCount:0,source:"RSS"};
-  const decodeXml=s=>s.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim();
+  const decodeXml=s=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
   try {
     const feeds=[
       {name:"Cointelegraph RSS",url:"https://cointelegraph.com/rss"},
@@ -142,8 +142,8 @@ async function main() {
         const response=await fetch(feed.url,{headers:{"user-agent":"Mozilla/5.0 AgentCryptoPaperDashboard/1.0","accept":"application/rss+xml, application/atom+xml, application/xml, text/xml"},signal:AbortSignal.timeout(6000)});
         if(!response.ok) throw new Error("HTTP "+response.status);
         const xml=await response.text();
-        const items=[...xml.matchAll(/<(item|entry)\\b[\\s\\S]*?<\\/\\1>/gi)].slice(0,30);
-        const headlines=items.map(item=>decodeXml(item[0].match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]||"")).filter(Boolean).slice(0,20);
+        const items=[...xml.matchAll(/<(item|entry)\b[\s\S]*?<\/\1>/gi)].slice(0,30);
+        const headlines=items.map(item=>decodeXml(item[0].match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||"")).filter(Boolean).slice(0,20);
         if(!headlines.length) throw new Error("No readable headlines");
         fresh={headlines,source:feed.name};
         break;
