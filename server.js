@@ -55,24 +55,6 @@ const server=http.createServer(async (req,res)=>{
     try{return json(res,200,await backtestPromise);}catch(e){return json(res,502,{error:"Historical backtest failed",detail:e.message});}
   }
   if(url.pathname==="/api/status")return json(res,200,{ok:true,engineRunning,lastEngineStart,lastEngineExit,lastEngineError,lastEngineOutput,intervalMs:INTERVAL_MS,stateFile:STATE_FILE});
-  if(url.pathname==="/api/backtest"){
-    const cacheFile=path.join(DATA_DIR,"backtest.json");
-    if(backtestRunning)return json(res,202,{status:"running",message:"Historical test is already running."});
-    try{
-      if(fs.existsSync(cacheFile)){
-        const cached=JSON.parse(fs.readFileSync(cacheFile,"utf8"));
-        if(Date.now()-new Date(cached.generatedAt).getTime()<6*60*60*1000)return json(res,200,{status:"cached",...cached});
-      }
-    }catch(e){}
-    backtestRunning=true;
-    try{
-      const {runBacktest}=require("./backtest");
-      const result=await runBacktest();
-      fs.writeFileSync(cacheFile,JSON.stringify(result,null,2));
-      return json(res,200,{status:"completed",...result});
-    }catch(e){return json(res,502,{status:"failed",error:e.message});}
-    finally{backtestRunning=false;}
-  }
   if(url.pathname==="/state.json"||url.pathname==="/api/state"){
     try{return json(res,200,JSON.parse(fs.readFileSync(STATE_FILE,"utf8")));}catch(e){return json(res,503,{error:"Paper state unavailable",detail:e.message});}
   }
