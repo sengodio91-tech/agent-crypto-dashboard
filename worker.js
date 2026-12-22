@@ -11,6 +11,10 @@ const MAX_INVESTED = 40;
 const DAILY_LOSS_LIMIT = 3;
 const STOP_LOSS = 0.05;
 const TAKE_PROFIT = 0.08;
+const FEE_RATE = 0.001;
+const SLIPPAGE_RATE = 0.0005;
+const COOLDOWN_MS = 30 * 60 * 1000;
+const MAX_DAILY_BUYS = 4;
 const now = () => new Date().toISOString();
 const round = n => Math.round(n * 1e8) / 1e8;
 const today = now().slice(0,10);
@@ -25,7 +29,9 @@ state.cash = Number(state.cash ?? INITIAL);
 state.realizedPnl = Number(state.realizedPnl ?? 0);
 state.dayKey ||= today;
 state.dayStartEquity = Number(state.dayStartEquity ?? INITIAL);
-state.engineVersion = "2.1.0";
+state.lastTradeAt ||= {};
+state.dailyBuyCount = Number(state.dailyBuyCount ?? 0);
+state.engineVersion = "2.2.0";
 const prices = {};
 const signals = {};
 const agentResults = {};
@@ -33,7 +39,7 @@ function agent(id,status,message,details={}) {
   agentResults[id] = { name:id, status, message, details, updatedAt:now() };
 }
 async function getJson(url) {
-  const res = await fetch(url,{headers:{"accept":"application/json"}});
+  const res = await fetch(url,{headers:{"accept":"application/json"},signal:AbortSignal.timeout(12000)});
   if(!res.ok) throw new Error(`Market API HTTP ${res.status}`);
   return res.json();
 }
@@ -60,11 +66,16 @@ function record(side,asset,qty,price,reason,extra={}) {
 }
 function sell(asset,price,reason) {
   const h=state.holdings[asset]; if(!h) return false;
-  const qty=h.qty;
-  state.cash+=qty*price;
-  const closedPnl=qty*price-Number(h.cost??qty*h.entryPrice);
+  const qty=Number(h.qty)||0;
+  const executionPrice=price*(1-SLIPPAGE_RATE);
+  const gross=qty*executionPrice;
+  const fee=gross*FEE_RATE;
+  const proceeds=gross-fee;
+  state.cash+=proceeds;
+  const closedPnl=proceeds-Number(h.cost??qty*h.entryPrice);
   state.realizedPnl+=closedPnl;
-  record("SELL",asset,qty,price,reason,{realizedPnlGBP:round(closedPnl)});
+  state.lastTradeAt[asset]=Date.now();
+  record("SELL",asset,qty,executionPrice,reason,{realizedPnlGBP:round(closedPnl),feeGBP:round(fee),referencePrice:round(price),slippagePct:SLIPPAGE_RATE*100});
   delete state.holdings[asset];
   return true;
 }
@@ -77,7 +88,7 @@ async function main() {
     prices[asset]=p;
   }
   agent("scanner","OK","Σάρωσε 4 αγορές και έλαβε έγκυρες τιμές GBP.",{assets:Object.keys(ASSETS),source:"CoinGecko"});
-  // Agent 2 — Tide: update indicators using persisted five-minute market samples.
+  // Agent 2 — Tide: update indicators using one-minute persisted market samples.
   for(const asset of Object.keys(ASSETS)){
     const hist=state.priceHistory[asset] ||= [];
     hist.push(prices[asset]);
@@ -89,15 +100,19 @@ async function main() {
   const warm=Object.values(signals).filter(x=>x.rsi!==null&&x.sma!==null).length;
   agent("tide","OK","Υπολόγισε RSI 14 και SMA 20 από αποθηκευμένα δείγματα.",{readyAssets:warm,totalAssets:4});
   // Agent 3 — Skeptic: block entries when the sample window is incomplete or indicators disagree.
-  const candidates=Object.entries(signals).filter(([a,s])=>s.rsi!==null&&s.sma!==null&&s.rsi<30&&s.price>=s.sma*0.97);
+  const candidates=Object.entries(signals).filter(([a,s])=>
+    s.rsi!==null && s.sma!==null && s.rsi<30 &&
+    Math.abs(s.price-s.sma)/s.sma<=0.03 &&
+    Date.now()-Number(state.lastTradeAt[a]||0)>=COOLDOWN_MS
+  );
   const blocked=Object.entries(signals).filter(([a,s])=>s.rsi===null||s.sma===null).map(([a])=>a);
-  agent("skeptic",blocked.length?"WARMING_UP":"OK",blocked.length?"Δεν εγκρίνει νέα σήματα πριν συμπληρωθούν 20 δείγματα.":"Έλεγξε την πληρότητα και τη συνέπεια των σημάτων.",{candidates:candidates.map(([a])=>a),waitingForSamples:blocked});
+  agent("skeptic",blocked.length?"WARMING_UP":"OK",blocked.length?"Δεν εγκρίνει νέα σήματα πριν συμπληρωθούν 20 δείγματα.":"Έλεγξε την πληρότητα και τη συνέπεια των σημάτων.",{candidates:candidates.map(([a])=>a),waitingForSamples:blocked,entryRule:"RSI <30 and absolute distance from SMA20 <=3%",cooldownMinutes:30});
   // Agent 4 — Sizer: determine safe order capacity before the trader can act.
   const currentInvested=investedValue();
   const capacity=Math.max(0,Math.min(ORDER_SIZE,MAX_INVESTED-currentInvested,state.cash));
   agent("sizer","OK","Υπολόγισε μέγεθος εντολής και διαθέσιμο όριο ρίσκου.",{orderGBP:round(capacity),maxPositionGBP:MAX_POSITION,maxInvestedGBP:MAX_INVESTED,currentInvestedGBP:round(currentInvested)});
   // Agent 6 — Risk: manage existing positions before considering new entries.
-  if(state.dayKey!==today){state.dayKey=today;state.dayStartEquity=equity();}
+  if(state.dayKey!==today){state.dayKey=today;state.dayStartEquity=equity();state.dailyBuyCount=0;}
   let exits=0;
   for(const [asset,h] of Object.entries({...state.holdings})){
     const p=prices[asset],ret=(p-h.entryPrice)/h.entryPrice;
@@ -108,35 +123,39 @@ async function main() {
   }
   const dailyPnlBeforeEntry=equity()-state.dayStartEquity;
   const riskAllowed=dailyPnlBeforeEntry>-DAILY_LOSS_LIMIT;
-  agent("risk",riskAllowed?"OK":"BLOCKED",riskAllowed?"Έλεγχος ημερήσιας ζημιάς και ορίων θέσεων πέρασε.":"Μπλοκαρίστηκαν νέες αγορές λόγω ημερήσιου ορίου ζημιάς.",{exits,dailyPnlGBP:round(dailyPnlBeforeEntry),dailyLossLimitGBP:DAILY_LOSS_LIMIT,stopLossPct:5,takeProfitPct:8});
+  agent("risk",riskAllowed?"OK":"BLOCKED",riskAllowed?"Έλεγχος ημερήσιας ζημιάς και ορίων θέσεων πέρασε.":"Μπλοκαρίστηκαν νέες αγορές λόγω ημερήσιου ορίου ζημιάς.",{exits,dailyPnlGBP:round(dailyPnlBeforeEntry),dailyLossLimitGBP:DAILY_LOSS_LIMIT,stopLossPct:5,takeProfitPct:8,feePctPerSide:FEE_RATE*100,slippagePctPerSide:SLIPPAGE_RATE*100,dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
   // Agent 5 — Trader: apply exits and at most one new paper entry per cycle.
   let entry=null;
   const investedAfterExits=investedValue();
-  if(riskAllowed){
+  if(riskAllowed && state.dailyBuyCount<MAX_DAILY_BUYS){
     for(const [asset,s] of candidates){
       const existing=state.holdings[asset]?state.holdings[asset].qty*prices[asset]:0;
       const order=Math.max(0,Math.min(ORDER_SIZE,MAX_POSITION-existing,MAX_INVESTED-investedAfterExits,state.cash));
       if(order>=1){
-        const qty=order/s.price;
+        const executionPrice=s.price*(1+SLIPPAGE_RATE);
+        const qty=order/(executionPrice*(1+FEE_RATE));
+        const fee=qty*executionPrice*FEE_RATE;
         state.cash-=order;
+        state.lastTradeAt[asset]=Date.now();
+        state.dailyBuyCount++;
         const existingHolding=state.holdings[asset];
         if(existingHolding){
           const oldQty=Number(existingHolding.qty)||0;
           const oldEntry=Number(existingHolding.entryPrice)||s.price;
           existingHolding.qty=oldQty+qty;
-          existingHolding.entryPrice=(oldQty*oldEntry+qty*s.price)/existingHolding.qty;
+          existingHolding.entryPrice=(oldQty*oldEntry+qty*executionPrice)/existingHolding.qty;
           existingHolding.cost=(Number(existingHolding.cost)||oldQty*oldEntry)+order;
-          existingHolding.peakPrice=Math.max(Number(existingHolding.peakPrice)||s.price,s.price);
+          existingHolding.peakPrice=Math.max(Number(existingHolding.peakPrice)||executionPrice,executionPrice);
         }else{
-          state.holdings[asset]={qty,entryPrice:s.price,peakPrice:s.price,cost:order};
+          state.holdings[asset]={qty,entryPrice:executionPrice,peakPrice:executionPrice,cost:order};
         }
-        record("BUY",asset,qty,s.price,"Oversold pullback: RSI <30 and price within 3% of SMA20");
-        entry={asset,amountGBP:round(order),reason:"RSI <30 + SMA20 filter"};
+        record("BUY",asset,qty,executionPrice,"Oversold pullback: RSI <30 and within 3% of SMA20",{feeGBP:round(fee),referencePrice:round(s.price),slippagePct:SLIPPAGE_RATE*100});
+        entry={asset,amountGBP:round(order),reason:"RSI <30 + SMA20 filter",feeGBP:round(fee),executionPrice:round(executionPrice)};
         break;
       }
     }
   }
-  agent("trader",entry||exits?"TRADED":"WAIT",entry?"Έκανε μία εικονική αγορά.":exits?"Διαχειρίστηκε τις εξόδους των ανοιχτών θέσεων.":"Δεν υπήρχε έγκυρο σήμα· δεν έγινε εικονική εντολή.",{entry,exits,openPositions:Object.keys(state.holdings)});
+  agent("trader",entry||exits?"TRADED":"WAIT",entry?"Έκανε μία εικονική αγορά.":exits?"Διαχειρίστηκε τις εξόδους των ανοιχτών θέσεων.":"Δεν υπήρχε έγκυρο σήμα· δεν έγινε εικονική εντολή.",{entry,exits,openPositions:Object.keys(state.holdings),dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
   // Agent 7 — Diary: persist the complete account and agent audit trail.
   state.lastRun=now();
   agent("diary","SAVED","Καταγράφει υπόλοιπο, θέσεις, συναλλαγές και αποτελέσματα agents.",{tradeCount:state.trades.length,openPositions:Object.keys(state.holdings).length});
@@ -145,8 +164,9 @@ async function main() {
   state.equity=round(equity());
   state.dailyPnl=round(state.equity-state.dayStartEquity);
   state.realizedPnl=round(state.realizedPnl);
-  state.unrealizedPnl=round(state.equity-INITIAL-state.realizedPnl);
-  state.totalPnl=round(state.equity-INITIAL);
+  state.unrealizedPnl=round(state.equity-state.initialCapital-state.realizedPnl);
+  state.totalPnl=round(state.equity-state.initialCapital);
+  state.executionModel={feePctPerSide:FEE_RATE*100,slippagePctPerSide:SLIPPAGE_RATE*100,estimatedRoundTripCostPct:(2*(FEE_RATE+SLIPPAGE_RATE))*100};
   state.equityHistory.push({time:state.lastRun,equity:state.equity});
   state.equityHistory=state.equityHistory.slice(-2000);
   state.mode="PAPER ONLY";
