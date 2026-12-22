@@ -248,7 +248,34 @@ main{max-width:1800px;padding:10px 14px 16px;gap:10px}
  .two-orbit-rings .orbit-agent em{font-size:5px}
 }
 
-.orbit-node[data-status="WARNING"] i,.two-orbit-rings .orbit-agent[data-status="WARNING"] i{background:var(--orange);box-shadow:0 0 8px var(--orange)}.orbit-node[data-status="OFFLINE"] i,.two-orbit-rings .orbit-agent[data-status="OFFLINE"] i{background:var(--red);box-shadow:0 0 8px var(--red)}.wheel-node[data-status="WARNING"]{border-color:#b9822c}.wheel-node[data-status="OFFLINE"]{border-color:#b84d57}</style></head><body><header class="astra-header"><div class="astra-brand"><span class="astra-mark">◎</span><div><div class="astra-title">ChatGPT Astra <b>6.3</b> <em>Trading Desk</em></div><small><i></i> PAPER ENGINE · PUBLIC MARKET DATA</small></div></div><div class="astra-account"><div><small>NET PAPER PROFIT</small><b id="headerPnl">£0.00</b></div><div><small>ACCOUNT BALANCE</small><b id="headerBalance">£100.00</b></div><div><small>TRADES</small><b id="headerTrades">0</b></div><span class="paper">SIMULATED</span><span class="live" id="conn">● CONNECTING</span></div></header><main>
+.orbit-node[data-status="WARNING"] i,.two-orbit-rings .orbit-agent[data-status="WARNING"] i{background:var(--orange);box-shadow:0 0 8px var(--orange)}.orbit-node[data-status="OFFLINE"] i,.two-orbit-rings .orbit-agent[data-status="OFFLINE"] i{background:var(--red);box-shadow:0 0 8px var(--red)}.wheel-node[data-status="WARNING"]{border-color:#b9822c}.wheel-node[data-status="OFFLINE"]{border-color:#b84d57}
+/* Final orbit motion: crypto and agents travel on two separate circular tracks. */
+.two-orbit-rings .orbit-coin,
+.two-orbit-rings .orbit-agent{
+  transform-origin:center center;
+  animation:cryptoOrbit 34s linear infinite;
+  will-change:transform;
+}
+.two-orbit-rings .orbit-agent{animation-duration:24s;animation-direction:reverse}
+.two-orbit-rings .orbit-coin:nth-of-type(odd){animation-duration:38s}
+.two-orbit-rings .orbit-coin:nth-of-type(even){animation-duration:31s;animation-direction:reverse}
+@keyframes cryptoOrbit{
+  from{transform:translate(-50%,-50%) rotate(0deg) translate(var(--x),var(--y)) rotate(0deg)}
+  to{transform:translate(-50%,-50%) rotate(360deg) translate(var(--x),var(--y)) rotate(-360deg)}
+}
+/* Keep every agent as a compact circle; only its small abstract glyph is visible. */
+.two-orbit-rings .orbit-agent{width:42px;height:42px;min-width:42px;min-height:42px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+.two-orbit-rings .orbit-agent:before{width:12px;height:12px}
+@media(max-width:620px){
+ .two-orbit-rings .orbit-agent{width:36px;height:36px;min-width:36px;min-height:36px}
+ .two-orbit-rings .orbit-agent:before{width:10px;height:10px}
+ .two-orbit-rings .orbit-coin{width:48px;height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+ .two-orbit-rings .orbit-coin,.two-orbit-rings .orbit-agent{animation:none}
+}
+
+</style></head><body><header class="astra-header"><div class="astra-brand"><span class="astra-mark">◎</span><div><div class="astra-title">ChatGPT Astra <b>6.3</b> <em>Trading Desk</em></div><small><i></i> PAPER ENGINE · PUBLIC MARKET DATA</small></div></div><div class="astra-account"><div><small>NET PAPER PROFIT</small><b id="headerPnl">£0.00</b></div><div><small>ACCOUNT BALANCE</small><b id="headerBalance">£100.00</b></div><div><small>TRADES</small><b id="headerTrades">0</b></div><span class="paper">SIMULATED</span><span class="live" id="conn">● CONNECTING</span></div></header><main>
 <section class="ticker"><div class="tile"><div class="sym">BTC / GBP</div><div class="price" id="p-BTC">—</div><span class="muted" id="c-BTC">Connecting…</span></div><div class="tile"><div class="sym">ETH / GBP</div><div class="price" id="p-ETH">—</div><span class="muted" id="c-ETH">Connecting…</span></div><div class="tile"><div class="sym">SOL / GBP</div><div class="price" id="p-SOL">—</div><span class="muted" id="c-SOL">Connecting…</span></div><div class="tile"><div class="sym">SUI / GBP</div><div class="price" id="p-SUI">—</div><span class="muted" id="c-SUI">Connecting…</span></div><div class="tile"><div class="sym">HBAR / GBP</div><div class="price" id="p-HBAR">—</div><span class="muted" id="c-HBAR">Connecting…</span></div><div class="tile"><div class="sym">XRP / GBP</div><div class="price" id="p-XRP">—</div><span class="muted" id="c-XRP">Connecting…</span></div><div class="tile"><div class="sym">LINK / GBP</div><div class="price" id="p-LINK">—</div><span class="muted" id="c-LINK">Connecting…</span></div><div class="tile"><div class="sym">AVAX / GBP</div><div class="price" id="p-AVAX">—</div><span class="muted" id="c-AVAX">Connecting…</span></div><div class="tile"><div class="sym">DOGE / GBP</div><div class="price" id="p-DOGE">—</div><span class="muted" id="c-DOGE">Connecting…</span></div><div class="tile"><div class="sym">LTC / GBP</div><div class="price" id="p-LTC">—</div><span class="muted" id="c-LTC">Connecting…</span></div></section>
 <section class="trading-desk">
 <aside class="desk-rail desk-left"><div class="desk-label">MARKET SCANNER <i>LIVE</i></div><div class="desk-stat"><small>PAIRS SCANNED</small><b id="deskScanned">10</b></div><div class="desk-stat"><small>ACTIVE SIGNALS</small><b id="deskSignals">0 / 10</b></div><div class="desk-stat"><small>TRADES RECORDED</small><b id="deskTrades">0</b></div><div class="desk-stat"><small>WIN RATE</small><b id="deskWinRate">—</b></div><div class="desk-stat"><small>OPEN POSITIONS</small><b id="deskPositions">0</b></div><div class="desk-stat"><small>AVG. 24H MOVE</small><b id="deskChange">—</b></div><div class="desk-mini-card"><small>VOLUME LEADER</small><b id="deskWhale">SCANNING…</b><span id="deskWhaleVol">LIVE QUOTE VOLUME</span></div></aside>
