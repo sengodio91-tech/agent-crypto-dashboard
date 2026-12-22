@@ -276,38 +276,12 @@ main{max-width:1800px;padding:10px 14px 16px;gap:10px}
 }
 
 
-/* Reliable orbital movement using CSS motion paths (also runs with iOS Reduce Motion enabled). */
-.two-orbit-rings .orbit-coin,
-.two-orbit-rings .orbit-agent{
-  left:0!important;top:0!important;
-  transform:none!important;
-  offset-anchor:50% 50%;
-  offset-rotate:0deg;
-  will-change:offset-distance;
+/* Orbit nodes are positioned by JS for consistent iPhone Safari rendering. */
+.two-orbit-rings .orbit-coin,.two-orbit-rings .orbit-agent{
+ left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ offset-path:none!important;offset-distance:auto!important;animation:none!important;
+ transform:translate3d(-50%,-50%,0)!important;will-change:transform;
 }
-.two-orbit-rings .orbit-coin{
-  offset-path:ellipse(184px 184px at 50% 50%);
-  offset-distance:0%;
-  animation:coinTrack 36s linear infinite!important;
-}
-.two-orbit-rings .orbit-agent{
-  offset-path:ellipse(130px 130px at 50% 50%);
-  offset-distance:0%;
-  animation:agentTrack 28s linear infinite!important;
-}
-@keyframes coinTrack{from{offset-distance:0%}to{offset-distance:100%}}
-@keyframes agentTrack{from{offset-distance:100%}to{offset-distance:0%}}
-@media(max-width:620px){
- .two-orbit-rings .orbit-coin{offset-path:ellipse(155px 155px at 50% 50%)}
- .two-orbit-rings .orbit-agent{offset-path:ellipse(108px 108px at 50% 50%)}
-}
-@media(prefers-reduced-motion:reduce){
- .two-orbit-rings .orbit-coin,.two-orbit-rings .orbit-agent{
-   animation:coinTrack 36s linear infinite!important;
- }
- .two-orbit-rings .orbit-agent{animation-name:agentTrack!important}
-}
-
 </style></head><body><header class="astra-header"><div class="astra-brand"><span class="astra-mark">◎</span><div><div class="astra-title">ChatGPT Astra <b>6.3</b> <em>Trading Desk</em></div><small><i></i> PAPER ENGINE · PUBLIC MARKET DATA</small></div></div><div class="astra-account"><div><small>NET PAPER PROFIT</small><b id="headerPnl">£0.00</b></div><div><small>ACCOUNT BALANCE</small><b id="headerBalance">£100.00</b></div><div><small>TRADES</small><b id="headerTrades">0</b></div><span class="paper">SIMULATED</span><span class="live" id="conn">● CONNECTING</span></div></header><main>
 <section class="ticker"><div class="tile"><div class="sym">BTC / GBP</div><div class="price" id="p-BTC">—</div><span class="muted" id="c-BTC">Connecting…</span></div><div class="tile"><div class="sym">ETH / GBP</div><div class="price" id="p-ETH">—</div><span class="muted" id="c-ETH">Connecting…</span></div><div class="tile"><div class="sym">SOL / GBP</div><div class="price" id="p-SOL">—</div><span class="muted" id="c-SOL">Connecting…</span></div><div class="tile"><div class="sym">SUI / GBP</div><div class="price" id="p-SUI">—</div><span class="muted" id="c-SUI">Connecting…</span></div><div class="tile"><div class="sym">HBAR / GBP</div><div class="price" id="p-HBAR">—</div><span class="muted" id="c-HBAR">Connecting…</span></div><div class="tile"><div class="sym">XRP / GBP</div><div class="price" id="p-XRP">—</div><span class="muted" id="c-XRP">Connecting…</span></div><div class="tile"><div class="sym">LINK / GBP</div><div class="price" id="p-LINK">—</div><span class="muted" id="c-LINK">Connecting…</span></div><div class="tile"><div class="sym">AVAX / GBP</div><div class="price" id="p-AVAX">—</div><span class="muted" id="c-AVAX">Connecting…</span></div><div class="tile"><div class="sym">DOGE / GBP</div><div class="price" id="p-DOGE">—</div><span class="muted" id="c-DOGE">Connecting…</span></div><div class="tile"><div class="sym">LTC / GBP</div><div class="price" id="p-LTC">—</div><span class="muted" id="c-LTC">Connecting…</span></div></section>
 <section class="trading-desk">
@@ -522,4 +496,36 @@ async function account(){
 document.querySelectorAll("[data-asset]").forEach(b=>b.onclick=()=>chooseAsset(b.dataset.asset));document.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{interval=b.dataset.tf;document.querySelectorAll("[data-tf]").forEach(x=>x.classList.toggle("active",x===b));getCandles();connectKlines()});
 el("runBacktest").addEventListener("click",runHistoricalBacktest);
 (async()=>{initChart();await fxRate();connectTicker();await getCandles();connectKlines();connectDepth();connectTrades();await account();setInterval(fxRate,600000);setInterval(getCandles,60000);setInterval(account,30000)})();
+
+/* Frame-based orbital layout: no CSS motion-path dependency. */
+(function startOrbitMotion(){
+ const stage=document.querySelector(".orbit-stage.two-orbit-rings");
+ if(!stage)return;
+ const coins=[...stage.querySelectorAll(".orbit-coin")];
+ const agents=[...stage.querySelectorAll(".orbit-agent")];
+ const start=performance.now();
+ let lastLayout=0;
+ function frame(now){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  if(w&&h){
+   const mobile=window.matchMedia("(max-width:620px)").matches;
+   const coinRadius=Math.max(65,Math.min(w/2-(mobile?25:32),h/2-(mobile?25:32)));
+   const agentRadius=Math.max(42,Math.min(w/2-(mobile?25:32),h/2-(mobile?25:32))*(mobile?.66:.70));
+   const t=(now-start)/1000;
+   const place=(nodes,radius,direction,offset)=>{
+    const step=Math.PI*2/Math.max(1,nodes.length);
+    nodes.forEach((node,i)=>{
+     const a=offset+i*step+direction*t*(Math.PI*2/(direction>0?36:28));
+     const x=Math.cos(a)*radius,y=Math.sin(a)*radius;
+     node.style.left="50%";node.style.top="50%";
+     node.style.transform="translate3d(calc(-50% + "+x.toFixed(2)+"px),calc(-50% + "+y.toFixed(2)+"px),0)";
+    });
+   };
+   place(coins,coinRadius,1,-Math.PI/2);
+   place(agents,agentRadius,-1,-Math.PI/2);
+  }
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+})();
 </script></body></html>
