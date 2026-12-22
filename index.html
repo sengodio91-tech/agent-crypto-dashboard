@@ -40,9 +40,84 @@ main{max-width:1840px;gap:14px;padding:16px}
 .head b{color:#e0bd7d}
 button{cursor:pointer}
 @media(max-width:700px){main{padding:8px}.orbit-panel{padding:13px 8px}.orbit-stage{height:320px}.orbit-node{min-width:105px;padding:7px}.orbit-node b{font-size:8px}.orbit-node small{font-size:7px}.orbit-node .orbit-state{font-size:7px}.orbit-core{width:108px;height:108px}.orbit-core strong{font-size:16px}.orbit-ring.r3,.orbit-sweep{width:310px;height:310px}.orbit-ring.r2{width:245px;height:245px}.orbit-ring.r1{width:175px;height:175px}}
+
+/* Reconstructed Trading Desk layout based on supplied video */
+.trading-desk{display:grid;grid-template-columns:minmax(155px,.72fr) minmax(430px,1.9fr) minmax(175px,.8fr);gap:9px;align-items:stretch;margin:12px 0 15px}
+.desk-rail{background:linear-gradient(160deg,#111820,#090d12);border:1px solid #32383d;border-radius:5px;padding:12px;min-width:0;box-shadow:inset 0 0 30px #dca52a08}
+.desk-label{display:flex;justify-content:space-between;align-items:center;color:#c5ccd3;font-size:9px;font-weight:900;letter-spacing:.14em;margin:1px 0 12px}
+.desk-label i{font-style:normal;color:#f2bd52;font-size:8px}
+.desk-stat{padding:7px 1px 8px;border-bottom:1px solid #242b31}
+.desk-stat small,.desk-mini-card small,.desk-position small,.desk-net small{display:block;color:#77828c;font-size:8px;letter-spacing:.13em;font-weight:800}
+.desk-stat b{display:block;color:#f0c45f;font-size:20px;margin-top:3px;font-weight:800}
+.desk-mini-card{margin-top:12px;padding:9px;background:#0b1117;border:1px solid #3a3527;border-radius:4px}
+.desk-mini-card b{display:block;color:#e7bb59;font-size:11px;margin:5px 0}
+.desk-mini-card span{font-size:8px;color:#7f8b95}
+.trading-desk>.orbit-panel{margin:0;min-width:0;padding:12px 8px 10px;background:radial-gradient(ellipse at center,#1b1b17 0,#0d1115 65%);border-color:#5c4b2b;display:flex;flex-direction:column;justify-content:center}
+.orbit-head{margin:0 8px 0}.orbit-head b{color:#f4c95f;letter-spacing:.18em}
+.orbit-stage.wheel-stage{height:410px;width:100%;max-width:700px;overflow:visible}
+.wheel-stage .orbit-ring.r1{width:190px;height:190px;border-color:#e5b94788}
+.wheel-stage .orbit-ring.r2{width:292px;height:292px;border-color:#d7a93c60}
+.wheel-stage .orbit-ring.r3{width:390px;height:390px;border-color:#b38b392c}
+.wheel-stage .orbit-sweep{width:390px;height:390px}
+.wheel-stage .orbit-core{width:112px;height:112px;background:radial-gradient(circle at 35% 28%,#3a321d,#090d12 74%);border:1px solid #e9c44c;box-shadow:0 0 0 8px #d8a72a12,0 0 45px #d9a52a3b}
+.wheel-stage .orbit-core strong{font-size:18px;color:#ffdb73}.wheel-stage .orbit-core small{font-size:7px;letter-spacing:.12em}
+.orbit-core-pnl{display:block;margin-top:5px;font-size:10px;font-weight:900;color:#28c99a}
+.wheel-node{position:absolute;z-index:4;width:91px;min-height:43px;padding:6px 5px;background:linear-gradient(145deg,#24251e,#0c1115);border:1px solid #8e743a;border-radius:4px;box-shadow:0 4px 16px #000b;text-align:center}
+.wheel-node b{display:block;color:#f1d27b;font-size:8px;letter-spacing:.08em}.wheel-node small{display:block;color:#8f9697;font-size:7px;margin-top:3px}
+.wheel-node em{display:inline-block;margin-top:3px;color:#d8b65d;font-size:7px;font-style:normal;font-weight:900;letter-spacing:.06em}
+.wheel-node[data-status="OK"],.wheel-node[data-status="TRADED"],.wheel-node[data-status="SAVED"]{border-color:#269879}
+.wheel-node[data-status="BLOCKED"],.wheel-node[data-status="ERROR"]{border-color:#b84d57}
+.wheel-node.p1{left:calc(50% - 45px);top:0}.wheel-node.p2{left:calc(50% + 88px);top:7%}
+.wheel-node.p3{right:0;top:calc(50% - 22px)}.wheel-node.p4{left:calc(50% + 88px);bottom:7%}
+.wheel-node.p5{left:calc(50% - 45px);bottom:0}.wheel-node.p6{left:calc(50% - 179px);bottom:7%}
+.wheel-node.p7{left:0;top:calc(50% - 22px)}.wheel-node.p8{left:calc(50% - 179px);top:7%}
+.wheel-node.p9{left:calc(50% - 45px);top:20%}.wheel-node.p10{left:calc(50% - 45px);bottom:20%}
+.wheel-node.p11{left:calc(50% - 150px);top:34%}.wheel-node.p12{right:calc(50% - 150px);top:34%}
+.desk-verdict{padding:12px 9px;background:#0b1117;border:1px solid #4a402b;border-radius:4px}
+.desk-verdict>span{display:block;color:#efbd4d;font-size:24px;font-weight:1000;letter-spacing:.12em}
+.desk-verdict>span.buy{color:#2ac99a}.desk-verdict>span.sell{color:#ed6570}
+.desk-verdict>b{display:block;color:#f0d58a;font-size:12px;margin-top:5px}
+.desk-verdict>small{display:block;color:#87919b;font-size:9px;line-height:1.5;margin-top:5px}
+.position-label{margin-top:14px}
+.desk-position{padding:10px;background:#0b1117;border:1px solid #303942;border-radius:4px}
+.desk-position>b{display:block;color:#f1c65d;font-size:13px;margin-bottom:10px}
+.desk-position>div{display:flex;justify-content:space-between;gap:5px;padding:6px 0;border-top:1px solid #252d34}
+.desk-position strong{font-size:10px;color:#e4e8eb;text-align:right}
+.desk-net{margin-top:11px;padding:10px;background:#0b1117;border:1px solid #39352a;border-radius:4px}
+.desk-net b{display:block;color:#efc75c;font-size:18px;margin-top:4px}
+.desk-net #deskSpark{height:20px;margin-top:4px;background:linear-gradient(165deg,transparent 48%,#b18b35 49%,transparent 52%)}
+.layout{grid-template-columns:1fr}
+.maincol{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:10px}
+.maincol>section:first-child{grid-column:1;grid-row:1}
+.maincol>.split{grid-column:1/-1}
+.maincol>section:nth-of-type(3){grid-column:1/-1}
+.maincol>section:nth-of-type(4){grid-column:1/-1}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.side>section:nth-child(3){grid-column:1/-1}
+@media(max-width:900px){.trading-desk{grid-template-columns:minmax(130px,.7fr) minmax(330px,1.5fr)}.desk-right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:9px}.desk-right .desk-label:first-child{grid-column:1/-1}.position-label{display:none}.desk-position{margin:0}.desk-net{margin:0}}
+@media(max-width:620px){.trading-desk{grid-template-columns:1fr}.desk-left{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.desk-left .desk-label,.desk-mini-card{grid-column:1/-1}.desk-stat{padding:5px}.desk-stat b{font-size:16px}.desk-right{grid-column:auto}.orbit-stage.wheel-stage{height:350px}.wheel-stage .orbit-ring.r3,.wheel-stage .orbit-sweep{width:320px;height:320px}.wheel-stage .orbit-ring.r2{width:245px;height:245px}.wheel-stage .orbit-ring.r1{width:170px;height:170px}.wheel-node{width:76px;padding:5px 3px}.wheel-node b{font-size:7px}.wheel-node small{font-size:6px}.wheel-node.p2,.wheel-node.p4{left:calc(50% + 75px)}.wheel-node.p6,.wheel-node.p8{left:calc(50% - 151px)}.wheel-node.p11{left:calc(50% - 125px)}.wheel-node.p12{right:calc(50% - 125px)}.wheel-stage .orbit-core{width:96px;height:96px}.wheel-stage .orbit-core strong{font-size:15px}}
 </style></head><body><header><div class="logo"><i>◈</i> FABLE <span style="color:#748397;font-weight:500">TERMINAL</span></div><div><span class="live" id="conn">● CONNECTING</span>　<span class="paper">PAPER MODE · £100</span></div></header><main>
 <section class="ticker"><div class="tile"><div class="sym">BTC / GBP</div><div class="price" id="p-BTC">—</div><span class="muted" id="c-BTC">Connecting…</span></div><div class="tile"><div class="sym">ETH / GBP</div><div class="price" id="p-ETH">—</div><span class="muted" id="c-ETH">Connecting…</span></div><div class="tile"><div class="sym">SOL / GBP</div><div class="price" id="p-SOL">—</div><span class="muted" id="c-SOL">Connecting…</span></div><div class="tile"><div class="sym">SUI / GBP</div><div class="price" id="p-SUI">—</div><span class="muted" id="c-SUI">Connecting…</span></div><div class="tile"><div class="sym">HBAR / GBP</div><div class="price" id="p-HBAR">—</div><span class="muted" id="c-HBAR">Connecting…</span></div><div class="tile"><div class="sym">XRP / GBP</div><div class="price" id="p-XRP">—</div><span class="muted" id="c-XRP">Connecting…</span></div><div class="tile"><div class="sym">LINK / GBP</div><div class="price" id="p-LINK">—</div><span class="muted" id="c-LINK">Connecting…</span></div><div class="tile"><div class="sym">AVAX / GBP</div><div class="price" id="p-AVAX">—</div><span class="muted" id="c-AVAX">Connecting…</span></div><div class="tile"><div class="sym">DOGE / GBP</div><div class="price" id="p-DOGE">—</div><span class="muted" id="c-DOGE">Connecting…</span></div><div class="tile"><div class="sym">LTC / GBP</div><div class="price" id="p-LTC">—</div><span class="muted" id="c-LTC">Connecting…</span></div></section>
-<section class="orbit-panel"><div class="orbit-head"><b>◈ AI COMMAND ORBIT</b><span class="orbit-status" id="orbitStatus">● ENGINE STATUS</span></div><div class="orbit-stage"><div class="orbit-ring r3"></div><div class="orbit-ring r2"></div><div class="orbit-ring r1"></div><div class="orbit-sweep"></div><div class="orbit-core"><div><strong id="orbitEquity">£100.00</strong><small>LIVE PAPER EQUITY</small><span id="orbitPnl" class="orbit-core-pnl">+£0.00</span></div></div><div class="orbit-node n1" data-orbit-agent="scanner"><b><i></i>SCANNER <span class="orbit-state">WAIT</span></b><small>10 market universe</small></div><div class="orbit-node n2" data-orbit-agent="tide"><b><i></i>TIDE <span class="orbit-state">WAIT</span></b><small>Momentum context</small></div><div class="orbit-node n3" data-orbit-agent="skeptic"><b><i></i>SKEPTIC <span class="orbit-state">WAIT</span></b><small>Signal challenge</small></div><div class="orbit-node n4" data-orbit-agent="sizer"><b><i></i>SIZER <span class="orbit-state">WAIT</span></b><small>Position limits</small></div><div class="orbit-node n5" data-orbit-agent="trader"><b><i></i>TRADER <span class="orbit-state">WAIT</span></b><small>Paper orders only</small></div><div class="orbit-node n6" data-orbit-agent="risk"><b><i></i>RISK <span class="orbit-state">WAIT</span></b><small>Exposure protection</small></div><div class="orbit-node n7" data-orbit-agent="diary"><b><i></i>DIARY <span class="orbit-state">WAIT</span></b><small>Decision records</small></div><div class="orbit-node n8" data-orbit-agent="live"><b><i></i>LIVE DATA <span class="orbit-state">CONNECTING</span></b><small>Public market feeds</small></div></div><div class="orbit-legend"><span id="orbitCycle">7 SOFTWARE AGENTS · WAITING FOR CLOUD CYCLE</span><span id="orbitFreshness">LAST CYCLE —</span></div><div class="orbit-foot"><span>MARKETS <strong>10 SPOT PAIRS</strong></span><span>EXECUTION <strong>PAPER ONLY</strong></span><span>STARTING CAPITAL <strong>£100.00</strong></span><span id="orbitUpdated">CLOUD ENGINE · WAITING</span></div></section><div class="layout"><div class="maincol">
+<section class="trading-desk">
+<aside class="desk-rail desk-left"><div class="desk-label">MARKET SCANNER <i>LIVE</i></div><div class="desk-stat"><small>PAIRS SCANNED</small><b id="deskScanned">10</b></div><div class="desk-stat"><small>ACTIVE SIGNALS</small><b id="deskSignals">0 / 10</b></div><div class="desk-stat"><small>TRADES RECORDED</small><b id="deskTrades">0</b></div><div class="desk-stat"><small>WIN RATE</small><b id="deskWinRate">—</b></div><div class="desk-stat"><small>OPEN POSITIONS</small><b id="deskPositions">0</b></div><div class="desk-stat"><small>AVG. 24H MOVE</small><b id="deskChange">—</b></div><div class="desk-mini-card"><small>VOLUME LEADER</small><b id="deskWhale">SCANNING…</b><span id="deskWhaleVol">LIVE QUOTE VOLUME</span></div></aside>
+<section class="orbit-panel"><div class="orbit-head"><b>◈ AI COMMAND ORBIT</b><span class="orbit-status" id="orbitStatus">● ENGINE STATUS</span></div><div class="orbit-stage wheel-stage">
+<div class="orbit-ring r3"></div><div class="orbit-ring r2"></div><div class="orbit-ring r1"></div><div class="orbit-sweep"></div>
+<div class="orbit-core"><div><strong id="orbitEquity">£100.00</strong><small>LIVE PAPER EQUITY</small><span id="orbitPnl" class="orbit-core-pnl">+£0.00</span></div></div>
+<div class="wheel-node p1" data-orbit-agent="scanner"><b>SCANNER</b><small>10-pair scan</small><em class="orbit-state">WAIT</em></div>
+<div class="wheel-node p2" data-orbit-agent="tide"><b>TIDE</b><small>Momentum engine</small><em class="orbit-state">WAIT</em></div>
+<div class="wheel-node p3" data-orbit-agent="skeptic"><b>SKEPTIC</b><small>Signal validation</small><em class="orbit-state">WAIT</em></div>
+<div class="wheel-node p4" data-orbit-agent="sizer"><b>SIZER</b><small>Position sizing</small><em class="orbit-state">WAIT</em></div>
+<div class="wheel-node p5" data-orbit-agent="trader"><b>TRADER</b><small>Paper execution</small><em class="orbit-state">WAIT</em></div>
+<div class="wheel-node p6" data-orbit-agent="risk"><b>RISK</b><small>Exposure guard</small><em class="orbit-state">WAIT</em></div>
+<div class="wheel-node p7" data-orbit-agent="diary"><b>DIARY</b><small>Audit trail</small><em class="orbit-state">WAIT</em></div>
+<div class="wheel-node p8" data-orbit-agent="live"><b>LIVE FEED</b><small>Public spot prices</small><em class="orbit-state">WAIT</em></div>
+<div class="wheel-node p9" data-orbit-agent="rsi"><b>RSI 14</b><small>Chart momentum</small><em class="orbit-state">—</em></div>
+<div class="wheel-node p10" data-orbit-agent="sma"><b>SMA 20</b><small>Trend baseline</small><em class="orbit-state">—</em></div>
+<div class="wheel-node p11" data-orbit-agent="depth"><b>ORDER BOOK</b><small>Bid / ask feed</small><em class="orbit-state">—</em></div>
+<div class="wheel-node p12" data-orbit-agent="volume"><b>VOLUME</b><small>24h market flow</small><em class="orbit-state">—</em></div>
+</div><div class="orbit-legend"><span id="orbitCycle">7 SOFTWARE AGENTS · WAITING FOR CLOUD CYCLE</span><span id="orbitFreshness">LAST CYCLE —</span></div><div class="orbit-foot"><span>MARKETS <strong>10 SPOT PAIRS</strong></span><span>EXECUTION <strong>PAPER ONLY</strong></span><span>STARTING CAPITAL <strong>£100.00</strong></span><span id="orbitUpdated">CLOUD ENGINE · WAITING</span></div></section>
+<aside class="desk-rail desk-right"><div class="desk-label">AFTER VERDICT <i id="deskDecisionState">MONITORING</i></div><div class="desk-verdict"><span id="deskAction">WAIT</span><b id="deskAsset">NO ACTIVE SIGNAL</b><small id="deskReason">The engine is evaluating live market conditions.</small></div><div class="desk-label position-label">POSITION <i>PAPER</i></div><div class="desk-position"><b id="deskPositionAsset">NO OPEN POSITION</b><div><small>MARKET VALUE</small><strong id="deskPositionValue">£0.00</strong></div><div><small>UNREALISED P/L</small><strong id="deskPositionPnl">£0.00</strong></div><div><small>QUANTITY</small><strong id="deskPositionQty">—</strong></div></div><div class="desk-net"><small>NET P/L · PAPER ACCOUNT</small><b id="deskNetPnl">£0.00</b><div id="deskSpark"></div></div></aside>
+</section><div class="layout"><div class="maincol">
 <section class="panel"><div class="head"><b>PRICE ACTION / <span id="pair">BTCUSDT</span></b><div class="tools"><button data-tf="1m" class="active">1m</button><button data-tf="5m">5m</button><button data-tf="15m">15m</button><button data-tf="1h">1h</button></div></div><div class="tools" style="margin-bottom:9px"><button data-asset="BTC" class="active">BTC</button><button data-asset="ETH" class="">ETH</button><button data-asset="SOL" class="">SOL</button><button data-asset="SUI" class="">SUI</button><button data-asset="HBAR" class="">HBAR</button><button data-asset="XRP" class="">XRP</button><button data-asset="LINK" class="">LINK</button><button data-asset="AVAX" class="">AVAX</button><button data-asset="DOGE" class="">DOGE</button><button data-asset="LTC" class="">LTC</button><span class="muted" id="chartPrice" style="margin-left:auto">—</span></div><div id="chart"></div><div class="sub" id="chartStatus">Loading exchange candles…</div><div class="indicators"><div class="indicator"><span>RSI (14)</span><b id="rsiValue">—</b></div><div class="indicator"><span>MACD (12,26,9)</span><b id="macdValue">—</b></div><div class="indicator"><span>EMA 20 / 50 / 200</span><b id="emaValue">—</b></div></div></section>
 <div class="split"><section class="panel"><div class="head"><b>LIVE MARKET SCANNER</b><span class="muted">BINANCE SPOT · QUOTE VOLUME USDT</span></div><div class="scroll"><table><thead><tr><th>PAIR</th><th>GBP</th><th>24H</th><th>VOLUME</th></tr></thead><tbody id="scanner"></tbody></table></div></section>
 <section class="panel"><div class="head"><b>PAPER ACCOUNT</b><span class="live">SIMULATED</span></div><div class="metrics"><div class="metric"><span>AVAILABLE CASH</span><b id="cash">—</b></div><div class="metric"><span>LIVE EQUITY</span><b id="equity">—</b></div><div class="metric"><span>TOTAL P/L</span><b id="pnl">—</b></div><div class="metric"><span>UNREALIZED P/L</span><b id="unrealized">—</b></div><div class="metric"><span>REALIZED P/L</span><b id="realized">—</b></div><div class="metric"><span>TODAY P/L</span><b id="daily">—</b></div></div><div class="sub" style="margin:-2px 0 9px">Completed paper trades: <b id="count">—</b> · Live valuation updates with market ticker</div><div class="scroll"><table><thead><tr><th>ASSET</th><th>VALUE</th><th>P/L</th></tr></thead><tbody id="positions"></tbody></table></div><div class="sub" id="lastRun">Cloud state loading…</div></section></div>
@@ -99,6 +174,58 @@ function renderOrbit(s){
  el("orbitCycle").textContent=Object.keys(agents).length+" AGENT MODULES · "+(s.lastRun?"CLOUD CYCLE RECORDED":"WAITING FOR CLOUD CYCLE");
  el("orbitStatus").textContent=age!==null&&age<150?"● ENGINE RECENT":"● ENGINE CHECK";
  el("orbitStatus").style.color=age!==null&&age<150?"var(--green)":"var(--orange)";
+}
+
+function renderDesk(s){
+ const agents=s.agents||{},trades=s.trades||[],closed=trades.filter(t=>t.side==="SELL"&&Number.isFinite(Number(t.realizedPnlGBP)));
+ const wins=closed.filter(t=>Number(t.realizedPnlGBP)>0).length;
+ const avgChange=N.reduce((v,a)=>v+(Number(tick[a]?.change)||0),0)/Math.max(1,N.length);
+ const signals=Object.values(agents).filter(a=>["BUY","SELL","TRADE","TRADED"].includes(String(a.signal||a.status||"").toUpperCase())).length;
+ el("deskScanned").textContent=String(N.length);
+ el("deskSignals").textContent=signals+" / "+N.length;
+ el("deskTrades").textContent=String(trades.length);
+ el("deskWinRate").textContent=closed.length?(wins/closed.length*100).toFixed(0)+"%":"—";
+ const holdings=Object.entries(s.holdings||{}).filter(([a,v])=>(Number(v.qty)||0)>0);
+ el("deskPositions").textContent=String(holdings.length);
+ el("deskChange").textContent=(avgChange>=0?"+":"")+avgChange.toFixed(2)+"%";
+ const leader=N.slice().sort((a,b)=>(Number(tick[b]?.volume)||0)-(Number(tick[a]?.volume)||0))[0];
+ el("deskWhale").textContent=leader||"—";
+ el("deskWhaleVol").textContent=leader&&tick[leader]?.volume?Math.round(tick[leader].volume).toLocaleString()+" USDT 24H":"VOLUME FEED WARMING UP";
+ const last=trades[trades.length-1];
+ el("deskAction").textContent=last?.side||"WAIT";
+ el("deskAction").className=last?.side==="BUY"?"buy":last?.side==="SELL"?"sell":"";
+ el("deskAsset").textContent=last?last.asset:"NO ACTIVE SIGNAL";
+ el("deskReason").textContent=last?(last.reason||"Paper trade recorded"):"No executed paper trade yet. Waiting for a validated signal.";
+ el("deskDecisionState").textContent=last?"LAST EXECUTION":"MONITORING";
+ const [asset,pos]=holdings[0]||[];
+ const qty=pos?Number(pos.qty)||0:0,price=pos?(Number(px[asset])||Number(s.prices?.[asset])||Number(pos.entryPrice)||0):0;
+ const value=qty*price,cost=pos?Number(pos.cost??qty*Number(pos.entryPrice||0)):0,pnl=value-cost;
+ el("deskPositionAsset").textContent=pos?asset:"NO OPEN POSITION";
+ el("deskPositionValue").textContent=money(value);
+ el("deskPositionPnl").textContent=(pnl>=0?"+":"")+money(pnl);
+ el("deskPositionPnl").style.color=pnl>=0?"#28c99a":"#ed6570";
+ el("deskPositionQty").textContent=pos?qty.toFixed(6):"—";
+ const cash=Number(s.cash)||0,allValue=holdings.reduce((v,[a,p])=>v+(Number(p.qty)||0)*(Number(px[a])||Number(s.prices?.[a])||Number(p.entryPrice)||0),0);
+ const net=cash+allValue-(Number(s.initialCapital)||100);
+ el("deskNetPnl").textContent=(net>=0?"+":"")+money(net);
+ el("deskNetPnl").style.color=net>=0?"#28c99a":"#ed6570";
+ const rsi=el("rsiValue")?.textContent||"—",sma=el("emaValue")?.textContent||"—",depth=el("spread")?.textContent||"—";
+ document.querySelectorAll("[data-orbit-agent]").forEach(node=>{
+  const id=node.dataset.orbitAgent,a=agents[id]||{},status=a.status||"WAIT";
+  let label=status.replace("_"," ");
+  if(id==="live")label=el("conn").textContent.includes("MARKET LIVE")?"LIVE":"CONNECT";
+  if(id==="rsi")label=rsi.split(" ")[0];
+  if(id==="sma")label=sma.split("/")[0].trim();
+  if(id==="depth")label=depth.includes("Spread")?"LIVE":"WAIT";
+  if(id==="volume")label=leader?(Number(tick[leader]?.change)>=0?"UP":"DOWN"):"WAIT";
+  node.dataset.status=status;
+  node.querySelector(".orbit-state").textContent=label;
+  node.title=a.message||"Live market indicator";
+ });
+ const initial=Number(s.initialCapital)||100,equity=cash+allValue;
+ el("orbitEquity").textContent=money(equity);
+ el("orbitPnl").textContent=(net>=0?"+":"")+money(net)+" NET P/L";
+ el("orbitPnl").style.color=net>=0?"#28c99a":"#ed6570";
 }
 function renderPerformance(s){
  const trades=(s.trades||[]),closed=trades.filter(t=>t.side==="SELL"&&Number.isFinite(Number(t.realizedPnlGBP)));
@@ -161,8 +288,8 @@ async function account(){
  try{
   let r=await fetch("/api/state?ts="+Date.now(),{cache:"no-store"});
   if(!r.ok)throw Error("state.json not available");
-  const s=await r.json(); paperState=s; renderLivePortfolio(); renderPerformance(s); renderOrbit(s);
-  el("lastRun").textContent="Cloud engine: "+(s.lastRun?new Date(s.lastRun).toLocaleString():"—")+" · Engine "+(s.engineVersion||"");
+  const s=await r.json(); paperState=s; renderLivePortfolio(); renderPerformance(s); renderDesk(s); renderOrbit(s);
+  renderDesk(s); el("lastRun").textContent="Cloud engine: "+(s.lastRun?new Date(s.lastRun).toLocaleString():"—")+" · Engine "+(s.engineVersion||"");
   el("history").innerHTML=(s.trades||[]).slice().reverse().slice(0,15).map(t=>"<tr><td>"+new Date(t.time).toLocaleTimeString()+"</td><td class='"+(t.side==="BUY"?"up":"down")+"'>"+t.side+"</td><td>"+t.asset+"</td><td>"+(+t.qty).toFixed(6)+"</td><td>"+money(t.price)+"</td><td>"+(t.reason||"—")+"</td></tr>").join("")||"<tr><td colspan='6'>No trades</td></tr>";
   let names={scanner:"SCANNER",tide:"TIDE",skeptic:"SKEPTIC",sizer:"SIZER",trader:"TRADER",risk:"RISK",diary:"DIARY"};
   el("agents").innerHTML=Object.entries(names).map(([id,n])=>{let a=s.agents?.[id]||{},good=["OK","SAVED","TRADED"].includes(a.status);return "<div class='agent'><i class='dot' style='background:"+(good?"var(--green)":a.status==="BLOCKED"?"var(--red)":"var(--orange)")+"'></i><div><b>"+n+"</b><small>"+(a.message||"Waiting for next cycle")+"</small></div><em>"+(a.status||"WAIT")+"</em></div>"}).join("");
