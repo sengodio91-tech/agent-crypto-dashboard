@@ -3,6 +3,8 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
+const { runBacktest } = require("./backtest");
+let backtestCache=null, backtestPromise=null;
 const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || "/data";
 const STATE_FILE = path.join(DATA_DIR,"state.json");
@@ -47,6 +49,11 @@ const server=http.createServer(async (req,res)=>{
   const url=new URL(req.url,"http://localhost");
   if(req.method!=="GET"){res.writeHead(405);return res.end("Method not allowed");}
   if(url.pathname==="/health")return json(res,200,{ok:true,engineRunning,lastEngineStart,lastEngineExit,lastEngineError});
+  if(url.pathname==="/api/backtest"){
+    if(backtestCache && Date.now()-backtestCache.cachedAt<60*60*1000) return json(res,200,backtestCache.data);
+    if(!backtestPromise) backtestPromise=runBacktest().then(data=>{backtestCache={data,cachedAt:Date.now()};return data;}).finally(()=>{backtestPromise=null;});
+    try{return json(res,200,await backtestPromise);}catch(e){return json(res,502,{error:"Historical backtest failed",detail:e.message});}
+  }
   if(url.pathname==="/api/status")return json(res,200,{ok:true,engineRunning,lastEngineStart,lastEngineExit,lastEngineError,lastEngineOutput,intervalMs:INTERVAL_MS,stateFile:STATE_FILE});
   if(url.pathname==="/api/backtest"){
     const cacheFile=path.join(DATA_DIR,"backtest.json");
