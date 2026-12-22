@@ -498,59 +498,49 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
 (async()=>{initChart();await fxRate();connectTicker();await getCandles();connectKlines();connectDepth();connectTrades();await account();setInterval(fxRate,600000);setInterval(getCandles,60000);setInterval(account,30000)})();
 
 
-/* Original procedural ambient synth music — no external copyrighted recording. */
+/* Original synthesized ambient loop with iOS-friendly user-gesture start. */
 (function setupDashboardMusic(){
- const button=document.getElementById("musicToggle");
- if(!button)return;
- let ctx=null,master=null,filter=null,playing=false,step=0,loopTimer=null;
- const notes=[261.63,329.63,392.00,493.88,392.00,329.63,293.66,392.00,440.00,392.00,329.63,293.66];
- function tone(freq,when,duration,volume,type="sine"){
-  const osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type=type;osc.frequency.setValueAtTime(freq,when);
-  gain.gain.setValueAtTime(0.0001,when);
-  gain.gain.exponentialRampToValueAtTime(volume,when+0.045);
-  gain.gain.exponentialRampToValueAtTime(0.0001,when+duration);
-  osc.connect(gain);gain.connect(filter);osc.start(when);osc.stop(when+duration+0.03);
+ const button=document.getElementById("musicToggle");if(!button)return;
+ let ctx=null,master=null,playing=false,timer=null,step=0;
+ const notes=[261.63,329.63,392,493.88,392,329.63,293.66,392,440,392,329.63,293.66];
+ function note(freq,at,dur,vol,wave){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=wave;o.frequency.setValueAtTime(freq,at);
+  g.gain.setValueAtTime(.0001,at);
+  g.gain.exponentialRampToValueAtTime(vol,at+.035);
+  g.gain.setTargetAtTime(.0001,at+dur*.72,.12);
+  o.connect(g);g.connect(master);o.start(at);o.stop(at+dur+.2);
  }
- function schedule(){
-  if(!playing||!ctx)return;
-  const now=ctx.currentTime;
-  const melody=notes[step%notes.length];
-  tone(melody,now,1.05,0.055,"triangle");
-  if(step%3===0)tone(melody/2,now,2.1,0.035,"sine");
-  if(step%4===0)tone(melody*1.5,now+0.08,1.35,0.018,"sine");
+ function playStep(){
+  if(!playing||!ctx||ctx.state!=="running")return;
+  const t=ctx.currentTime+0.03,n=notes[step%notes.length];
+  note(n,t,1.15,.13,"triangle");
+  note(n/2,t,1.8,.075,"sine");
+  if(step%2===0)note(n*1.5,t+.06,1.1,.035,"sine");
   step++;
  }
  async function start(){
-  const Audio=window.AudioContext||window.webkitAudioContext;
-  if(!Audio){button.textContent="♫ AUDIO UNSUPPORTED";return;}
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){button.textContent="AUDIO NOT SUPPORTED";return;}
   if(!ctx){
-   ctx=new Audio();
-   master=ctx.createGain();filter=ctx.createBiquadFilter();
-   filter.type="lowpass";filter.frequency.value=1500;filter.Q.value=.45;
-   master.gain.value=.48;filter.connect(master);master.connect(ctx.destination);
-   const drone=ctx.createOscillator(),droneGain=ctx.createGain();
-   drone.type="sine";drone.frequency.value=65.41;droneGain.gain.value=.018;
-   drone.connect(master);drone.start();
-   const pad=ctx.createOscillator(),padGain=ctx.createGain();
-   pad.type="triangle";pad.frequency.value=130.81;padGain.gain.value=.008;
-   pad.connect(master);pad.start();
+   ctx=new AC();
+   master=ctx.createGain();master.gain.value=.72;master.connect(ctx.destination);
   }
   await ctx.resume();
-  if(ctx.state!=="running"){button.textContent="♫ TAP TO START";return;}
+  if(ctx.state!=="running"){button.textContent="TAP TO ENABLE SOUND";return;}
   playing=true;button.setAttribute("aria-pressed","true");
-  button.textContent="♫ MUSIC ON";
-  button.style.borderColor="#20c997";button.style.color="#20c997";
-  schedule();loopTimer=setInterval(schedule,680);
+  button.textContent="♫ MUSIC ON";button.style.color="#20c997";button.style.borderColor="#20c997";
+  /* Audible confirmation tone, then the ambient sequence. */
+  note(523.25,ctx.currentTime+.02,.42,.16,"sine");
+  playStep();timer=setInterval(playStep,720);
  }
  function stop(){
-  playing=false;if(loopTimer){clearInterval(loopTimer);loopTimer=null;}
+  playing=false;if(timer){clearInterval(timer);timer=null;}
   if(ctx&&ctx.state==="running")ctx.suspend();
-  button.setAttribute("aria-pressed","false");
-  button.textContent="♫ MUSIC OFF";
-  button.style.borderColor="#8b7134";button.style.color="#f0cf66";
+  button.setAttribute("aria-pressed","false");button.textContent="♫ MUSIC OFF";
+  button.style.color="#f0cf66";button.style.borderColor="#8b7134";
  }
- button.addEventListener("click",()=>{if(playing)stop();else start().catch(()=>{button.textContent="♫ TAP TO START";});});
+ button.addEventListener("click",()=>{if(playing)stop();else start().catch(()=>{button.textContent="TAP TO ENABLE SOUND";});});
 })();
 
 /* Frame-based orbital layout: no CSS motion-path dependency. */
