@@ -219,7 +219,10 @@ async function main() {
       }
     }
   }
-  agent("trader",entry||exits?"TRADED":"WAIT",entry?"Επέλεξε την κορυφαία βαθμολογημένη ευκαιρία για μία εικονική αγορά.":exits?"Διαχειρίστηκε τις εξόδους των ανοιχτών θέσεων.":"Δεν υπήρχε έγκυρο σήμα· δεν έγινε εικονική εντολή.",{entry,exits,rankedCandidates:candidates.slice(0,5).map(c=>({asset:c.asset,score:round(c.score),rsi:round(c.rsi)})),openPositions:Object.keys(state.holdings),dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
+  const traderCanBuy=riskAllowed&&state.dailyBuyCount<MAX_DAILY_BUYS;
+  const traderStatus=entry||exits?"TRADED":riskAllowed?"ACTIVE":"BLOCKED";
+  const traderMessage=entry?"Εκτέλεσε εικονική αγορά με βάση το επικυρωμένο σήμα.":exits?"Διαχειρίστηκε τις εξόδους των ανοιχτών θέσεων.":!riskAllowed?"Η προστασία ημερήσιας ζημιάς μπλοκάρει νέες αγορές.":state.dailyBuyCount>=MAX_DAILY_BUYS?"Παρακολουθεί ενεργά και διαχειρίζεται θέσεις· συμπληρώθηκε το ημερήσιο όριο αγορών.":"Παρακολουθεί συνεχώς τις ευκαιρίες· περιμένει έγκυρο σήμα πριν από αγορά.";
+  agent("trader",traderStatus,traderMessage,{mode:"ACTIVE_MONITORING",entry,exits,canOpenNewPositions:traderCanBuy,rankedCandidates:candidates.slice(0,5).map(c=>({asset:c.asset,score:round(c.score),rsi:round(c.rsi)})),openPositions:Object.keys(state.holdings),dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
   // Agent 7 — Diary: persist the complete account and agent audit trail.
   state.lastRun=now();
   agent("diary","SAVED","Καταγράφει υπόλοιπο, θέσεις, συναλλαγές και αποτελέσματα agents.",{tradeCount:state.trades.length,openPositions:Object.keys(state.holdings).length});
