@@ -14,7 +14,7 @@ const TAKE_PROFIT = 0.08;
 const FEE_RATE = 0.001;
 const SLIPPAGE_RATE = 0.0005;
 const COOLDOWN_MS = 30 * 60 * 1000;
-const MAX_DAILY_BUYS = 4;
+const MAX_DAILY_BUYS = 8;
 const now = () => new Date().toISOString();
 const round = n => Math.round(n * 1e8) / 1e8;
 const today = now().slice(0,10);
@@ -101,14 +101,14 @@ async function main() {
   agent("tide","OK","Υπολόγισε RSI 14 και SMA 20 από αποθηκευμένα δείγματα.",{readyAssets:warm,totalAssets:Object.keys(ASSETS).length});
   // Agent 3 — Skeptic: block entries when the sample window is incomplete or indicators disagree.
   const candidates=Object.entries(signals).filter(([a,s])=>
-    s.rsi!==null && s.sma!==null && s.rsi<35 &&
-    Math.abs(s.price-s.sma)/s.sma<=0.04 &&
+    s.rsi!==null && s.sma!==null && s.rsi<40 &&
+    Math.abs(s.price-s.sma)/s.sma<=0.05 &&
     Date.now()-Number(state.lastTradeAt[a]||0)>=COOLDOWN_MS &&
     !state.holdings[a]
   ).map(([asset,s])=>({asset,...s,score:(35-s.rsi)*2+Math.max(0,4-Math.abs(s.price-s.sma)/s.sma*100)*2}))
    .sort((a,b)=>b.score-a.score);
   const blocked=Object.entries(signals).filter(([a,s])=>s.rsi===null||s.sma===null).map(([a])=>a);
-  agent("skeptic",blocked.length?"WARMING_UP":"OK",candidates.length?"Σύγκρινε τα σήματα και ταξινόμησε τις καλύτερες ευκαιρίες.":"Δεν βρέθηκε ακόμη έγκυρη ευκαιρία.",{rankedCandidates:candidates.map((c,i)=>({rank:i+1,asset:c.asset,score:round(c.score),rsi:round(c.rsi),distanceFromSmaPct:round(Math.abs(c.price-c.sma)/c.sma*100)})),waitingForSamples:blocked,entryRule:"RSI <35 and within 4% of SMA20; best score wins",cooldownMinutes:30});
+  agent("skeptic",blocked.length?"WARMING_UP":"OK",candidates.length?"Σύγκρινε τα σήματα και ταξινόμησε τις καλύτερες ευκαιρίες.":"Δεν βρέθηκε ακόμη έγκυρη ευκαιρία.",{rankedCandidates:candidates.map((c,i)=>({rank:i+1,asset:c.asset,score:round(c.score),rsi:round(c.rsi),distanceFromSmaPct:round(Math.abs(c.price-c.sma)/c.sma*100)})),waitingForSamples:blocked,entryRule:"RSI <40 and within 5% of SMA20; best score wins",cooldownMinutes:30});
   // Agent 4 — Sizer: determine safe order capacity before the trader can act.
   const currentInvested=investedValue();
   const capacity=Math.max(0,Math.min(ORDER_SIZE,MAX_INVESTED-currentInvested,state.cash));
@@ -121,7 +121,7 @@ async function main() {
     h.peakPrice=Math.max(h.peakPrice||h.entryPrice,p);
     if(ret<=-STOP_LOSS){if(sell(asset,p,"Stop-loss 5%"))exits++;}
     else if(ret>=TAKE_PROFIT){if(sell(asset,p,"Take-profit 8%"))exits++;}
-    else if(signals[asset].rsi!==null&&signals[asset].rsi>=65){if(sell(asset,p,"RSI exit >=65"))exits++;}
+    else if(ret>=0.02 && signals[asset].rsi!==null && signals[asset].rsi>=72){if(sell(asset,p,"RSI profit exit >=72"))exits++;}
   }
   const dailyPnlBeforeEntry=equity()-state.dayStartEquity;
   const riskAllowed=dailyPnlBeforeEntry>-DAILY_LOSS_LIMIT;
@@ -152,7 +152,7 @@ async function main() {
         }else{
           state.holdings[asset]={qty,entryPrice:executionPrice,peakPrice:executionPrice,cost:order};
         }
-        record("BUY",asset,qty,executionPrice,"Top-ranked pullback: RSI <35 and within 4% of SMA20",{feeGBP:round(fee),referencePrice:round(s.price),slippagePct:SLIPPAGE_RATE*100});
+        record("BUY",asset,qty,executionPrice,"Top-ranked pullback: RSI <40 and within 5% of SMA20",{feeGBP:round(fee),referencePrice:round(s.price),slippagePct:SLIPPAGE_RATE*100});
         entry={asset,amountGBP:round(order),reason:"Top-ranked RSI/SMA opportunity",score:round(candidate.score),feeGBP:round(fee),executionPrice:round(executionPrice)};
         break;
       }
