@@ -98,5 +98,6 @@ async function account(){
  }catch(e){el("lastRun").textContent="Cloud account unavailable: "+e.message}
 }
 document.querySelectorAll("[data-asset]").forEach(b=>b.onclick=()=>chooseAsset(b.dataset.asset));document.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{interval=b.dataset.tf;document.querySelectorAll("[data-tf]").forEach(x=>x.classList.toggle("active",x===b));getCandles();connectKlines()});
-el("runBacktest").addEventListener("click",runHistoricalBacktest);\n(async()=>{initChart();await fxRate();connectTicker();await getCandles();connectKlines();connectDepth();connectTrades();await account();setInterval(fxRate,600000);setInterval(getCandles,60000);setInterval(account,30000)})();
+el("runBacktest").addEventListener("click",runHistoricalBacktest);
+(async()=>{initChart();await fxRate();connectTicker();await getCandles();connectKlines();connectDepth();connectTrades();await account();setInterval(fxRate,600000);setInterval(getCandles,60000);setInterval(account,30000)})();
 </script></body></html>
