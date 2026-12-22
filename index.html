@@ -216,27 +216,26 @@ main{max-width:1800px;padding:10px 14px 16px;gap:10px}
 .two-orbit-rings .orbit-agent[data-status="BLOCKED"] i{background:var(--red);box-shadow:0 0 8px var(--red)}
 .two-orbit-rings .orbit-agent{width:54px;height:44px;padding:2px;gap:1px}
 
-/* Graphic-only agent orbit: icons instead of text labels */
+/* Abstract line-art agent glyphs: circular nodes, no text or emoji */
 .two-orbit-rings .orbit-agent{width:48px;height:48px;border-radius:50%;padding:0;gap:0;background:radial-gradient(circle at 32% 25%,#263744,#080d12 72%);border:1.5px solid #687987;box-shadow:0 0 12px #111a;display:flex;align-items:center;justify-content:center}
-.two-orbit-rings .orbit-agent b,.two-orbit-rings .orbit-agent small,.two-orbit-rings .orbit-agent em{display:none}
-.two-orbit-rings .orbit-agent i{display:none}
-.two-orbit-rings .orbit-agent:before{font-size:23px;line-height:1;filter:drop-shadow(0 0 5px #8fc8ff66)}
-.two-orbit-rings .orbit-agent[data-orbit-agent="scanner"]:before{content:"⌕"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="tide"]:before{content:"〰"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="skeptic"]:before{content:"⛨"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="sizer"]:before{content:"◫"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="trader"]:before{content:"⇄"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="risk"]:before{content:"⚖"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="diary"]:before{content:"▤"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="news"]:before{content:"▣"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="correlation"]:before{content:"⌘"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="volatility"]:before{content:"∿"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="execution"]:before{content:"⚡"}
-.two-orbit-rings .orbit-agent[data-orbit-agent="portfolio"]:before{content:"◈"}
+.two-orbit-rings .orbit-agent b,.two-orbit-rings .orbit-agent small,.two-orbit-rings .orbit-agent em,.two-orbit-rings .orbit-agent i{display:none}
+.two-orbit-rings .orbit-agent:before{content:"";display:block;width:24px;height:24px;border:1.5px solid #9ccbd8;border-radius:50%;background:radial-gradient(circle,#9ccbd866 0 1px,transparent 2px 100%);box-shadow:0 0 9px #64c9e855;position:relative}
+.two-orbit-rings .orbit-agent[data-orbit-agent="scanner"]:before{background:repeating-conic-gradient(from 0deg,#9ccbd8 0deg 2deg,transparent 2deg 45deg);border:2px solid #9ccbd8}
+.two-orbit-rings .orbit-agent[data-orbit-agent="tide"]:before{background:repeating-linear-gradient(0deg,transparent 0 4px,#75cce0 4px 5px,transparent 5px 9px);border-radius:48% 52% 42% 58%}
+.two-orbit-rings .orbit-agent[data-orbit-agent="skeptic"]:before{border-radius:5px 50% 50%;transform:rotate(45deg);background:linear-gradient(45deg,transparent 45%,#e0c47b 46% 52%,transparent 53%),linear-gradient(-45deg,transparent 45%,#e0c47b 46% 52%,transparent 53%)}
+.two-orbit-rings .orbit-agent[data-orbit-agent="sizer"]:before{border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 5px,#9ccbd8 5px 6px),repeating-linear-gradient(0deg,transparent 0 5px,#9ccbd8 5px 6px)}
+.two-orbit-rings .orbit-agent[data-orbit-agent="trader"]:before{background:linear-gradient(90deg,transparent 45%,#8ee0b9 46% 54%,transparent 55%),linear-gradient(0deg,transparent 45%,#8ee0b9 46% 54%,transparent 55%);border-radius:4px}
+.two-orbit-rings .orbit-agent[data-orbit-agent="risk"]:before{border:2px double #e5b76a;background:radial-gradient(circle,transparent 0 5px,#e5b76a 6px 7px,transparent 8px)}
+.two-orbit-rings .orbit-agent[data-orbit-agent="diary"]:before{border-radius:3px;background:repeating-linear-gradient(0deg,transparent 0 4px,#9ccbd8 4px 5px);width:18px}
+.two-orbit-rings .orbit-agent[data-orbit-agent="news"]:before{border-radius:2px;background:linear-gradient(90deg,#9ccbd8 2px,transparent 2px),repeating-linear-gradient(0deg,transparent 0 4px,#9ccbd8 4px 5px);width:18px}
+.two-orbit-rings .orbit-agent[data-orbit-agent="correlation"]:before{background:radial-gradient(circle at 25% 25%,#9ccbd8 0 2px,transparent 3px),radial-gradient(circle at 75% 25%,#9ccbd8 0 2px,transparent 3px),radial-gradient(circle at 50% 75%,#9ccbd8 0 2px,transparent 3px),linear-gradient(30deg,transparent 48%,#9ccbd8 49% 51%,transparent 52%)}
+.two-orbit-rings .orbit-agent[data-orbit-agent="volatility"]:before{border-radius:4px;background:linear-gradient(135deg,transparent 0 20%,#e5b76a 21% 26%,transparent 27% 42%,#e5b76a 43% 48%,transparent 49% 63%,#e5b76a 64% 69%,transparent 70%)}
+.two-orbit-rings .orbit-agent[data-orbit-agent="execution"]:before{border:2px solid #8ee0b9;background:conic-gradient(from 0deg,transparent 0 25%,#8ee0b9 25% 30%,transparent 30% 50%,#8ee0b9 50% 55%,transparent 55% 75%,#8ee0b9 75% 80%,transparent 80%)}
+.two-orbit-rings .orbit-agent[data-orbit-agent="portfolio"]:before{border-radius:4px;transform:rotate(45deg);background:radial-gradient(circle,#e5b76a 0 2px,transparent 3px),linear-gradient(90deg,transparent 47%,#e5b76a 48% 52%,transparent 53%),linear-gradient(0deg,transparent 47%,#e5b76a 48% 52%,transparent 53%)}
 .two-orbit-rings .orbit-agent[data-status="ACTIVE"],.two-orbit-rings .orbit-agent[data-status="TRADED"],.two-orbit-rings .orbit-agent[data-status="OK"]{border-color:#24d6a0;box-shadow:0 0 7px #24d6a077,0 0 18px #24d6a033}
 .two-orbit-rings .orbit-agent[data-status="WARNING"],.two-orbit-rings .orbit-agent[data-status="WARMING_UP"],.two-orbit-rings .orbit-agent[data-status="WAIT"]{border-color:#d7a43d;box-shadow:0 0 7px #d7a43d66}
 .two-orbit-rings .orbit-agent[data-status="BLOCKED"],.two-orbit-rings .orbit-agent[data-status="ERROR"],.two-orbit-rings .orbit-agent[data-status="OFFLINE"]{border-color:#ed5967;box-shadow:0 0 8px #ed596766}
-@media(max-width:620px){.two-orbit-rings .orbit-agent{width:40px;height:40px}.two-orbit-rings .orbit-agent:before{font-size:20px}}
+@media(max-width:620px){.two-orbit-rings .orbit-agent{width:40px;height:40px}.two-orbit-rings .orbit-agent:before{width:20px;height:20px}}
 
 .two-orbit-rings .orbit-agent b{font-size:6.5px;line-height:1.05}
 .two-orbit-rings .orbit-agent small{font-size:5.5px;line-height:1.05}
