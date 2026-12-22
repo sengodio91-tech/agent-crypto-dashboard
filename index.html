@@ -74,7 +74,7 @@ function renderLivePortfolio(){
 }
 async function account(){
  try{
-  let r=await fetch("./state.json?ts="+Date.now(),{cache:"no-store"});
+  let r=await fetch("/api/state?ts="+Date.now(),{cache:"no-store"});
   if(!r.ok)throw Error("state.json not available");
   const s=await r.json(); paperState=s; renderLivePortfolio(); renderPerformance(s);
   el("lastRun").textContent="Cloud engine: "+(s.lastRun?new Date(s.lastRun).toLocaleString():"—")+" · Engine "+(s.engineVersion||"");
