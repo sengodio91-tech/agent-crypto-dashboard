@@ -282,7 +282,7 @@ main{max-width:1800px;padding:10px 14px 16px;gap:10px}
  offset-path:none!important;offset-distance:auto!important;animation:none!important;
  transform:translate3d(-50%,-50%,0);will-change:transform;
 }
-</style></head><body><header class="astra-header"><div class="astra-brand"><span class="astra-mark">◎</span><div><div class="astra-title">ChatGPT Astra <b>6.3</b> <em>Trading Desk</em></div><small><i></i> PAPER ENGINE · PUBLIC MARKET DATA</small></div></div><div class="astra-account"><div><small>NET PAPER PROFIT</small><b id="headerPnl">£0.00</b></div><div><small>ACCOUNT BALANCE</small><b id="headerBalance">£100.00</b></div><div><small>TRADES</small><b id="headerTrades">0</b></div><span class="paper">SIMULATED</span><span class="live" id="conn">● CONNECTING</span></div></header><main>
+</style></head><body><header class="astra-header"><div class="astra-brand"><span class="astra-mark">◎</span><div><div class="astra-title">ChatGPT Astra <b>6.3</b> <em>Trading Desk</em></div><small><i></i> PAPER ENGINE · PUBLIC MARKET DATA</small></div></div><div class="astra-account"><div><small>NET PAPER PROFIT</small><b id="headerPnl">£0.00</b></div><div><small>ACCOUNT BALANCE</small><b id="headerBalance">£100.00</b></div><div><small>TRADES</small><b id="headerTrades">0</b></div><span class="paper">SIMULATED</span><button id="musicToggle" type="button" aria-pressed="false" style="background:#11140f;border:1px solid #8b7134;color:#f0cf66;padding:8px 10px;font:800 9px system-ui;letter-spacing:.12em;border-radius:3px;white-space:nowrap">♫ MUSIC OFF</button><span class="live" id="conn">● CONNECTING</span></div></header><main>
 <section class="ticker"><div class="tile"><div class="sym">BTC / GBP</div><div class="price" id="p-BTC">—</div><span class="muted" id="c-BTC">Connecting…</span></div><div class="tile"><div class="sym">ETH / GBP</div><div class="price" id="p-ETH">—</div><span class="muted" id="c-ETH">Connecting…</span></div><div class="tile"><div class="sym">SOL / GBP</div><div class="price" id="p-SOL">—</div><span class="muted" id="c-SOL">Connecting…</span></div><div class="tile"><div class="sym">SUI / GBP</div><div class="price" id="p-SUI">—</div><span class="muted" id="c-SUI">Connecting…</span></div><div class="tile"><div class="sym">HBAR / GBP</div><div class="price" id="p-HBAR">—</div><span class="muted" id="c-HBAR">Connecting…</span></div><div class="tile"><div class="sym">XRP / GBP</div><div class="price" id="p-XRP">—</div><span class="muted" id="c-XRP">Connecting…</span></div><div class="tile"><div class="sym">LINK / GBP</div><div class="price" id="p-LINK">—</div><span class="muted" id="c-LINK">Connecting…</span></div><div class="tile"><div class="sym">AVAX / GBP</div><div class="price" id="p-AVAX">—</div><span class="muted" id="c-AVAX">Connecting…</span></div><div class="tile"><div class="sym">DOGE / GBP</div><div class="price" id="p-DOGE">—</div><span class="muted" id="c-DOGE">Connecting…</span></div><div class="tile"><div class="sym">LTC / GBP</div><div class="price" id="p-LTC">—</div><span class="muted" id="c-LTC">Connecting…</span></div></section>
 <section class="trading-desk">
 <aside class="desk-rail desk-left"><div class="desk-label">MARKET SCANNER <i>LIVE</i></div><div class="desk-stat"><small>PAIRS SCANNED</small><b id="deskScanned">10</b></div><div class="desk-stat"><small>ACTIVE SIGNALS</small><b id="deskSignals">0 / 10</b></div><div class="desk-stat"><small>TRADES RECORDED</small><b id="deskTrades">0</b></div><div class="desk-stat"><small>WIN RATE</small><b id="deskWinRate">—</b></div><div class="desk-stat"><small>OPEN POSITIONS</small><b id="deskPositions">0</b></div><div class="desk-stat"><small>AVG. 24H MOVE</small><b id="deskChange">—</b></div><div class="desk-mini-card"><small>VOLUME LEADER</small><b id="deskWhale">SCANNING…</b><span id="deskWhaleVol">LIVE QUOTE VOLUME</span></div></aside>
@@ -496,6 +496,62 @@ async function account(){
 document.querySelectorAll("[data-asset]").forEach(b=>b.onclick=()=>chooseAsset(b.dataset.asset));document.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{interval=b.dataset.tf;document.querySelectorAll("[data-tf]").forEach(x=>x.classList.toggle("active",x===b));getCandles();connectKlines()});
 el("runBacktest").addEventListener("click",runHistoricalBacktest);
 (async()=>{initChart();await fxRate();connectTicker();await getCandles();connectKlines();connectDepth();connectTrades();await account();setInterval(fxRate,600000);setInterval(getCandles,60000);setInterval(account,30000)})();
+
+
+/* Original procedural ambient synth music — no external copyrighted recording. */
+(function setupDashboardMusic(){
+ const button=document.getElementById("musicToggle");
+ if(!button)return;
+ let ctx=null,master=null,filter=null,playing=false,step=0,loopTimer=null;
+ const notes=[261.63,329.63,392.00,493.88,392.00,329.63,293.66,392.00,440.00,392.00,329.63,293.66];
+ function tone(freq,when,duration,volume,type="sine"){
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,when);
+  gain.gain.setValueAtTime(0.0001,when);
+  gain.gain.exponentialRampToValueAtTime(volume,when+0.045);
+  gain.gain.exponentialRampToValueAtTime(0.0001,when+duration);
+  osc.connect(gain);gain.connect(filter);osc.start(when);osc.stop(when+duration+0.03);
+ }
+ function schedule(){
+  if(!playing||!ctx)return;
+  const now=ctx.currentTime;
+  const melody=notes[step%notes.length];
+  tone(melody,now,1.05,0.055,"triangle");
+  if(step%3===0)tone(melody/2,now,2.1,0.035,"sine");
+  if(step%4===0)tone(melody*1.5,now+0.08,1.35,0.018,"sine");
+  step++;
+ }
+ async function start(){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio){button.textContent="♫ AUDIO UNSUPPORTED";return;}
+  if(!ctx){
+   ctx=new Audio();
+   master=ctx.createGain();filter=ctx.createBiquadFilter();
+   filter.type="lowpass";filter.frequency.value=1500;filter.Q.value=.45;
+   master.gain.value=.48;filter.connect(master);master.connect(ctx.destination);
+   const drone=ctx.createOscillator(),droneGain=ctx.createGain();
+   drone.type="sine";drone.frequency.value=65.41;droneGain.gain.value=.018;
+   drone.connect(master);drone.start();
+   const pad=ctx.createOscillator(),padGain=ctx.createGain();
+   pad.type="triangle";pad.frequency.value=130.81;padGain.gain.value=.008;
+   pad.connect(master);pad.start();
+  }
+  await ctx.resume();
+  if(ctx.state!=="running"){button.textContent="♫ TAP TO START";return;}
+  playing=true;button.setAttribute("aria-pressed","true");
+  button.textContent="♫ MUSIC ON";
+  button.style.borderColor="#20c997";button.style.color="#20c997";
+  schedule();loopTimer=setInterval(schedule,680);
+ }
+ function stop(){
+  playing=false;if(loopTimer){clearInterval(loopTimer);loopTimer=null;}
+  if(ctx&&ctx.state==="running")ctx.suspend();
+  button.setAttribute("aria-pressed","false");
+  button.textContent="♫ MUSIC OFF";
+  button.style.borderColor="#8b7134";button.style.color="#f0cf66";
+ }
+ button.addEventListener("click",()=>{if(playing)stop();else start().catch(()=>{button.textContent="♫ TAP TO START";});});
+})();
 
 /* Frame-based orbital layout: no CSS motion-path dependency. */
 (function startOrbitMotion(){
