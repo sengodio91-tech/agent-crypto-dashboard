@@ -210,6 +210,20 @@ main{max-width:1800px;padding:10px 14px 16px;gap:10px}
  .two-orbit-rings .orbit-core{width:82px;height:82px}
 }
 
+
+/* Twelve-agent inner orbit */
+.two-orbit-rings .orbit-agent{width:54px;height:44px;padding:2px;gap:1px}
+.two-orbit-rings .orbit-agent b{font-size:6.5px;line-height:1.05}
+.two-orbit-rings .orbit-agent small{font-size:5.5px;line-height:1.05}
+.two-orbit-rings .orbit-agent i{display:block;width:5px;height:5px;border-radius:50%;background:var(--orange);box-shadow:0 0 5px currentColor}
+.two-orbit-rings .orbit-agent em{font-size:5.5px;line-height:1}
+@media(max-width:620px){
+ .two-orbit-rings .orbit-agent{width:47px;height:39px}
+ .two-orbit-rings .orbit-agent b{font-size:5.7px}
+ .two-orbit-rings .orbit-agent small{font-size:4.8px}
+ .two-orbit-rings .orbit-agent em{font-size:5px}
+}
+
 </style></head><body><header class="astra-header"><div class="astra-brand"><span class="astra-mark">◎</span><div><div class="astra-title">ChatGPT Astra <b>6.3</b> <em>Trading Desk</em></div><small><i></i> PAPER ENGINE · PUBLIC MARKET DATA</small></div></div><div class="astra-account"><div><small>NET PAPER PROFIT</small><b id="headerPnl">£0.00</b></div><div><small>ACCOUNT BALANCE</small><b id="headerBalance">£100.00</b></div><div><small>TRADES</small><b id="headerTrades">0</b></div><span class="paper">SIMULATED</span><span class="live" id="conn">● CONNECTING</span></div></header><main>
 <section class="ticker"><div class="tile"><div class="sym">BTC / GBP</div><div class="price" id="p-BTC">—</div><span class="muted" id="c-BTC">Connecting…</span></div><div class="tile"><div class="sym">ETH / GBP</div><div class="price" id="p-ETH">—</div><span class="muted" id="c-ETH">Connecting…</span></div><div class="tile"><div class="sym">SOL / GBP</div><div class="price" id="p-SOL">—</div><span class="muted" id="c-SOL">Connecting…</span></div><div class="tile"><div class="sym">SUI / GBP</div><div class="price" id="p-SUI">—</div><span class="muted" id="c-SUI">Connecting…</span></div><div class="tile"><div class="sym">HBAR / GBP</div><div class="price" id="p-HBAR">—</div><span class="muted" id="c-HBAR">Connecting…</span></div><div class="tile"><div class="sym">XRP / GBP</div><div class="price" id="p-XRP">—</div><span class="muted" id="c-XRP">Connecting…</span></div><div class="tile"><div class="sym">LINK / GBP</div><div class="price" id="p-LINK">—</div><span class="muted" id="c-LINK">Connecting…</span></div><div class="tile"><div class="sym">AVAX / GBP</div><div class="price" id="p-AVAX">—</div><span class="muted" id="c-AVAX">Connecting…</span></div><div class="tile"><div class="sym">DOGE / GBP</div><div class="price" id="p-DOGE">—</div><span class="muted" id="c-DOGE">Connecting…</span></div><div class="tile"><div class="sym">LTC / GBP</div><div class="price" id="p-LTC">—</div><span class="muted" id="c-LTC">Connecting…</span></div></section>
 <section class="trading-desk">
@@ -227,13 +241,18 @@ main{max-width:1800px;padding:10px 14px 16px;gap:10px}
 <div class="orbit-coin c8" data-orbit-coin="AVAX" style="--x:-175px;--y:57px"><b>AVAX</b><small id="orbit-price-AVAX">—</small><em id="orbit-change-AVAX">WAIT</em></div>
 <div class="orbit-coin c9" data-orbit-coin="DOGE" style="--x:-175px;--y:-57px"><b>DOGE</b><small id="orbit-price-DOGE">—</small><em id="orbit-change-DOGE">WAIT</em></div>
 <div class="orbit-coin c10" data-orbit-coin="LTC" style="--x:-108px;--y:-149px"><b>LTC</b><small id="orbit-price-LTC">—</small><em id="orbit-change-LTC">WAIT</em></div>
-<div class="orbit-agent a1" data-orbit-agent="scanner" style="--x:0px;--y:-122px"><b>SCANNER</b><small>10-pair scan</small><em class="orbit-state">WAIT</em></div>
-<div class="orbit-agent a2" data-orbit-agent="tide" style="--x:95px;--y:-76px"><b>TIDE</b><small>Momentum</small><em class="orbit-state">WAIT</em></div>
-<div class="orbit-agent a3" data-orbit-agent="skeptic" style="--x:119px;--y:27px"><b>SKEPTIC</b><small>Validation</small><em class="orbit-state">WAIT</em></div>
-<div class="orbit-agent a4" data-orbit-agent="sizer" style="--x:53px;--y:110px"><b>SIZER</b><small>Position sizing</small><em class="orbit-state">WAIT</em></div>
-<div class="orbit-agent a5" data-orbit-agent="trader" style="--x:-53px;--y:110px"><b>TRADER</b><small>Paper execution</small><em class="orbit-state">WAIT</em></div>
-<div class="orbit-agent a6" data-orbit-agent="risk" style="--x:-119px;--y:27px"><b>RISK</b><small>Exposure guard</small><em class="orbit-state">WAIT</em></div>
-<div class="orbit-agent a7" data-orbit-agent="diary" style="--x:-95px;--y:-76px"><b>DIARY</b><small>Audit trail</small><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a1" data-orbit-agent="scanner" style="--x:0px;--y:-130px"><b>SCANNER</b><small>10-pair scan</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a2" data-orbit-agent="tide" style="--x:65px;--y:-113px"><b>TIDE</b><small>Momentum</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a3" data-orbit-agent="skeptic" style="--x:113px;--y:-65px"><b>SKEPTIC</b><small>Validation</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a4" data-orbit-agent="sizer" style="--x:130px;--y:0px"><b>SIZER</b><small>Position sizing</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a5" data-orbit-agent="trader" style="--x:113px;--y:65px"><b>TRADER</b><small>Paper execution</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a6" data-orbit-agent="risk" style="--x:65px;--y:113px"><b>RISK</b><small>Exposure guard</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a7" data-orbit-agent="diary" style="--x:0px;--y:130px"><b>DIARY</b><small>Audit trail</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a8" data-orbit-agent="news" style="--x:-65px;--y:113px"><b>NEWS</b><small>News monitor</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a9" data-orbit-agent="correlation" style="--x:-113px;--y:65px"><b>CORRELATION</b><small>Cross-asset links</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a10" data-orbit-agent="volatility" style="--x:-130px;--y:0px"><b>VOLATILITY</b><small>Volatility monitor</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a11" data-orbit-agent="execution" style="--x:-113px;--y:-65px"><b>EXECUTION</b><small>Order quality</small><i></i><em class="orbit-state">WAIT</em></div>
+<div class="orbit-agent a12" data-orbit-agent="portfolio" style="--x:-65px;--y:-113px"><b>PORTFOLIO</b><small>Allocation monitor</small><i></i><em class="orbit-state">WAIT</em></div>
 </div></div><div class="orbit-legend"><span id="orbitCycle">7 SOFTWARE AGENTS · WAITING FOR CLOUD CYCLE</span><span id="orbitFreshness">LAST CYCLE —</span></div><div class="orbit-foot"><span>MARKETS <strong>10 SPOT PAIRS</strong></span><span>EXECUTION <strong>PAPER ONLY</strong></span><span>STARTING CAPITAL <strong>£100.00</strong></span><span id="orbitUpdated">CLOUD ENGINE · WAITING</span></div></section>
 <aside class="desk-rail desk-right"><div class="desk-label">AFTER VERDICT <i id="deskDecisionState">MONITORING</i></div><div class="desk-verdict"><span id="deskAction">WAIT</span><b id="deskAsset">NO ACTIVE SIGNAL</b><small id="deskReason">The engine is evaluating live market conditions.</small></div><div class="desk-label position-label">POSITION <i>PAPER</i></div><div class="desk-position"><b id="deskPositionAsset">NO OPEN POSITION</b><div><small>MARKET VALUE</small><strong id="deskPositionValue">£0.00</strong></div><div><small>UNREALISED P/L</small><strong id="deskPositionPnl">£0.00</strong></div><div><small>QUANTITY</small><strong id="deskPositionQty">—</strong></div></div><div class="desk-net"><small>NET P/L · PAPER ACCOUNT</small><b id="deskNetPnl">£0.00</b><div id="deskSpark"></div></div></aside>
 </section><div class="layout"><div class="maincol">
