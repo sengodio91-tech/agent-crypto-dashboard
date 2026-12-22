@@ -96,7 +96,91 @@ button{cursor:pointer}
 .side>section:nth-child(3){grid-column:1/-1}
 @media(max-width:900px){.trading-desk{grid-template-columns:minmax(130px,.7fr) minmax(330px,1.5fr)}.desk-right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:9px}.desk-right .desk-label:first-child{grid-column:1/-1}.position-label{display:none}.desk-position{margin:0}.desk-net{margin:0}}
 @media(max-width:620px){.trading-desk{grid-template-columns:1fr}.desk-left{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.desk-left .desk-label,.desk-mini-card{grid-column:1/-1}.desk-stat{padding:5px}.desk-stat b{font-size:16px}.desk-right{grid-column:auto}.orbit-stage.wheel-stage{height:350px}.wheel-stage .orbit-ring.r3,.wheel-stage .orbit-sweep{width:320px;height:320px}.wheel-stage .orbit-ring.r2{width:245px;height:245px}.wheel-stage .orbit-ring.r1{width:170px;height:170px}.wheel-node{width:76px;padding:5px 3px}.wheel-node b{font-size:7px}.wheel-node small{font-size:6px}.wheel-node.p2,.wheel-node.p4{left:calc(50% + 75px)}.wheel-node.p6,.wheel-node.p8{left:calc(50% - 151px)}.wheel-node.p11{left:calc(50% - 125px)}.wheel-node.p12{right:calc(50% - 125px)}.wheel-stage .orbit-core{width:96px;height:96px}.wheel-stage .orbit-core strong{font-size:15px}}
-</style></head><body><header><div class="logo"><i>◈</i> FABLE <span style="color:#748397;font-weight:500">TERMINAL</span></div><div><span class="live" id="conn">● CONNECTING</span>　<span class="paper">PAPER MODE · £100</span></div></header><main>
+
+/* Astra reference layout: top profit bar, command wheel, chart + activity */
+body{background:#050607;color:#e9e6dc;font-family:Inter,system-ui,sans-serif}
+.astra-header{height:auto;min-height:76px;padding:10px 22px;display:flex;gap:20px;align-items:center;justify-content:space-between;background:#08090b;border-bottom:1px solid #39301e;position:relative}
+.astra-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.astra-mark{width:42px;height:42px;border:1px solid #d6ae43;border-radius:50%;display:grid;place-items:center;color:#f4d36e;font-size:29px;box-shadow:0 0 18px #d6ae4322}
+.astra-title{font-size:18px;font-weight:900;letter-spacing:.01em;white-space:nowrap}.astra-title b{color:#f3ce62}.astra-title em{font-style:normal;color:#f3ce62}
+.astra-brand small{display:block;margin-top:4px;color:#8f8878;font-size:8px;letter-spacing:.18em}.astra-brand small i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#20c997;margin-right:5px}
+.astra-account{display:flex;align-items:center;gap:22px}.astra-account>div{display:grid;gap:4px}.astra-account small{font-size:8px;color:#8f8878;letter-spacing:.14em}.astra-account b{font-size:17px;color:#f2d16c}.astra-account>div:first-child b{font-size:23px}.astra-account .paper{white-space:nowrap}
+main{max-width:1800px;padding:10px 14px 16px;gap:10px}
+.ticker{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.ticker .tile{flex:0 0 112px;padding:7px 9px;background:#0a0c0f;border-color:#27231a;box-shadow:none}
+.ticker .sym{font-size:8px}.ticker .price{font-size:14px;margin:3px 0}.ticker .muted{font-size:8px}
+.trading-desk{grid-template-columns:minmax(150px,.72fr) minmax(390px,2fr) minmax(170px,.75fr);gap:10px;margin:2px 0 4px}
+.desk-rail{background:#0a0c0f;border-color:#302a1c;border-radius:3px;padding:12px}
+.desk-label{color:#b7aa88;font-size:9px;letter-spacing:.18em}
+.desk-stat{padding:8px 2px;border-bottom-color:#24221d}.desk-stat b{font-size:22px;color:#f0cf66}
+.desk-mini-card{background:#0c0d0e;border-color:#554426}
+.trading-desk>.orbit-panel{border-radius:3px;border-color:#59451f;background:radial-gradient(ellipse at center,#17150f 0,#090a0b 70%);padding:10px 8px}
+.orbit-head b{font-size:11px;color:#f0cf66}.orbit-stage.wheel-stage{height:430px;max-width:560px}
+.wheel-stage .orbit-ring.r1{width:205px;height:205px;border-color:#d4a83e77}
+.wheel-stage .orbit-ring.r2{width:330px;height:330px;border-color:#d4a83e55}
+.wheel-stage .orbit-ring.r3{width:390px;height:390px;border-color:#b18c3428}
+.wheel-stage .orbit-sweep{width:390px;height:390px}
+.wheel-stage .orbit-core{width:104px;height:104px;background:#08090b;border:2px solid #e4bf4b;box-shadow:0 0 0 8px #e4bf4b12,0 0 35px #e4bf4b33}
+.wheel-stage .orbit-core strong{font-size:15px;color:#f4d66e}
+.wheel-node{width:84px;min-height:46px;padding:6px 4px;background:#17140e;border:1px solid #a78a3b;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wheel-node b{font-size:8px;color:#f5d878}.wheel-node small{font-size:6px;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wheel-node em{font-size:7px;margin-top:2px}
+.wheel-node.p1{left:50%;top:50%;transform:translate(-50%,-50%) translate(0,-184px)}
+.wheel-node.p2{left:50%;top:50%;transform:translate(-50%,-50%) translate(92px,-159px)}
+.wheel-node.p3{left:50%;top:50%;transform:translate(-50%,-50%) translate(159px,-92px)}
+.wheel-node.p4{left:50%;top:50%;transform:translate(-50%,-50%) translate(184px,0)}
+.wheel-node.p5{left:50%;top:50%;transform:translate(-50%,-50%) translate(159px,92px)}
+.wheel-node.p6{left:50%;top:50%;transform:translate(-50%,-50%) translate(92px,159px)}
+.wheel-node.p7{left:50%;top:50%;transform:translate(-50%,-50%) translate(0,184px)}
+.wheel-node.p8{left:50%;top:50%;transform:translate(-50%,-50%) translate(-92px,159px)}
+.wheel-node.p9{left:50%;top:50%;transform:translate(-50%,-50%) translate(-159px,92px)}
+.wheel-node.p10{left:50%;top:50%;transform:translate(-50%,-50%) translate(-184px,0)}
+.wheel-node.p11{left:50%;top:50%;transform:translate(-50%,-50%) translate(-159px,-92px)}
+.wheel-node.p12{left:50%;top:50%;transform:translate(-50%,-50%) translate(-92px,-159px)}
+.wheel-stage .orbit-core{position:relative}
+.desk-verdict{background:#0c0d0e;border-color:#665022}.desk-verdict>span{font-size:30px;color:#f4c84f}
+.desk-position,.desk-net{background:#0b0c0e;border-color:#393020}
+.desk-net b{font-size:21px;color:#f3d16b}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:10px}
+.maincol{display:contents}.side{display:contents}
+.maincol>section:first-child{grid-column:1;grid-row:1}
+.maincol>section:nth-of-type(4){grid-column:2;grid-row:1}
+.maincol>.split{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr}
+.maincol>section:nth-of-type(3){grid-column:1/-1;grid-row:3}
+.maincol>section:nth-of-type(2){grid-column:1/-1;grid-row:4}
+.side>section:nth-child(1){grid-column:1;grid-row:5}
+.side>section:nth-child(2){grid-column:2;grid-row:5}
+.side>section:nth-child(3){grid-column:1;grid-row:6}
+.side>section:nth-child(4){grid-column:2;grid-row:6}
+#chart{height:390px}
+#history{max-height:470px;overflow:auto}
+.panel{background:#0b0d10;border:1px solid #302a1d;border-radius:3px;box-shadow:none}
+.head b{color:#e6c45f}
+@media(max-width:900px){
+ .astra-header{padding:10px 12px;align-items:flex-start}.astra-account{gap:10px;flex-wrap:wrap;justify-content:flex-end}.astra-account>div:first-child b{font-size:17px}.astra-account b{font-size:13px}
+ .trading-desk{grid-template-columns:140px minmax(0,1fr)}.desk-right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .layout{grid-template-columns:1fr 1fr}.maincol>section:first-child{grid-column:1/-1;grid-row:1}.maincol>section:nth-of-type(4){grid-column:1/-1;grid-row:2}
+ .maincol>.split{grid-column:1/-1;grid-row:3}.maincol>section:nth-of-type(3){grid-column:1/-1;grid-row:4}.maincol>section:nth-of-type(2){grid-column:1/-1;grid-row:5}
+ .side>section:nth-child(1){grid-column:1;grid-row:6}.side>section:nth-child(2){grid-column:2;grid-row:6}.side>section:nth-child(3){grid-column:1;grid-row:7}.side>section:nth-child(4){grid-column:2;grid-row:7}
+}
+@media(max-width:620px){
+ .astra-header{display:block;padding:10px}.astra-title{font-size:15px}.astra-mark{width:35px;height:35px;font-size:24px}
+ .astra-account{margin-top:10px;justify-content:space-between;gap:7px}.astra-account>div:first-child b{font-size:18px}.astra-account b{font-size:12px}.astra-account small{font-size:7px}
+ main{padding:7px}.trading-desk{grid-template-columns:1fr;gap:7px}.desk-left{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.desk-left .desk-label,.desk-mini-card{grid-column:1/-1}
+ .desk-stat{padding:5px}.desk-stat b{font-size:16px}.desk-right{grid-column:auto;display:grid;grid-template-columns:1fr 1fr;gap:7px}.desk-right>.desk-label:first-child{grid-column:1/-1}
+ .position-label{display:none}.desk-position,.desk-net{margin:0;padding:8px}
+ .orbit-stage.wheel-stage{height:390px;max-width:390px;overflow:visible}
+ .wheel-stage .orbit-ring.r3,.wheel-stage .orbit-sweep{width:310px;height:310px}.wheel-stage .orbit-ring.r2{width:260px;height:260px}.wheel-stage .orbit-ring.r1{width:185px;height:185px}
+ .wheel-node{width:66px;min-height:42px;padding:4px 2px}.wheel-node b{font-size:7px}.wheel-node small{font-size:5px;max-width:62px}.wheel-node em{font-size:6px}
+ .wheel-node.p1{transform:translate(-50%,-50%) translate(0,-155px)}.wheel-node.p2{transform:translate(-50%,-50%) translate(78px,-135px)}.wheel-node.p3{transform:translate(-50%,-50%) translate(135px,-78px)}.wheel-node.p4{transform:translate(-50%,-50%) translate(155px,0)}.wheel-node.p5{transform:translate(-50%,-50%) translate(135px,78px)}.wheel-node.p6{transform:translate(-50%,-50%) translate(78px,135px)}.wheel-node.p7{transform:translate(-50%,-50%) translate(0,155px)}.wheel-node.p8{transform:translate(-50%,-50%) translate(-78px,135px)}.wheel-node.p9{transform:translate(-50%,-50%) translate(-135px,78px)}.wheel-node.p10{transform:translate(-50%,-50%) translate(-155px,0)}.wheel-node.p11{transform:translate(-50%,-50%) translate(-135px,-78px)}.wheel-node.p12{transform:translate(-50%,-50%) translate(-78px,-135px)}
+ .wheel-stage .orbit-core{width:88px;height:88px}
+ .layout{display:block}.maincol,.side{display:contents}
+ .maincol>section:first-child,.maincol>section:nth-of-type(4),.maincol>.split,.maincol>section:nth-of-type(3),.maincol>section:nth-of-type(2),.side>section{grid-column:auto;grid-row:auto;margin-bottom:8px}
+ .maincol>.split{display:block}.maincol>.split>section{margin-bottom:8px}
+ #chart{height:300px}
+}
+
+</style></head><body><header class="astra-header"><div class="astra-brand"><span class="astra-mark">◎</span><div><div class="astra-title">ChatGPT Astra <b>6.3</b> <em>Trading Desk</em></div><small><i></i> PAPER ENGINE · PUBLIC MARKET DATA</small></div></div><div class="astra-account"><div><small>NET PAPER PROFIT</small><b id="headerPnl">£0.00</b></div><div><small>ACCOUNT BALANCE</small><b id="headerBalance">£100.00</b></div><div><small>TRADES</small><b id="headerTrades">0</b></div><span class="paper">SIMULATED</span><span class="live" id="conn">● CONNECTING</span></div></header><main>
 <section class="ticker"><div class="tile"><div class="sym">BTC / GBP</div><div class="price" id="p-BTC">—</div><span class="muted" id="c-BTC">Connecting…</span></div><div class="tile"><div class="sym">ETH / GBP</div><div class="price" id="p-ETH">—</div><span class="muted" id="c-ETH">Connecting…</span></div><div class="tile"><div class="sym">SOL / GBP</div><div class="price" id="p-SOL">—</div><span class="muted" id="c-SOL">Connecting…</span></div><div class="tile"><div class="sym">SUI / GBP</div><div class="price" id="p-SUI">—</div><span class="muted" id="c-SUI">Connecting…</span></div><div class="tile"><div class="sym">HBAR / GBP</div><div class="price" id="p-HBAR">—</div><span class="muted" id="c-HBAR">Connecting…</span></div><div class="tile"><div class="sym">XRP / GBP</div><div class="price" id="p-XRP">—</div><span class="muted" id="c-XRP">Connecting…</span></div><div class="tile"><div class="sym">LINK / GBP</div><div class="price" id="p-LINK">—</div><span class="muted" id="c-LINK">Connecting…</span></div><div class="tile"><div class="sym">AVAX / GBP</div><div class="price" id="p-AVAX">—</div><span class="muted" id="c-AVAX">Connecting…</span></div><div class="tile"><div class="sym">DOGE / GBP</div><div class="price" id="p-DOGE">—</div><span class="muted" id="c-DOGE">Connecting…</span></div><div class="tile"><div class="sym">LTC / GBP</div><div class="price" id="p-LTC">—</div><span class="muted" id="c-LTC">Connecting…</span></div></section>
 <section class="trading-desk">
 <aside class="desk-rail desk-left"><div class="desk-label">MARKET SCANNER <i>LIVE</i></div><div class="desk-stat"><small>PAIRS SCANNED</small><b id="deskScanned">10</b></div><div class="desk-stat"><small>ACTIVE SIGNALS</small><b id="deskSignals">0 / 10</b></div><div class="desk-stat"><small>TRADES RECORDED</small><b id="deskTrades">0</b></div><div class="desk-stat"><small>WIN RATE</small><b id="deskWinRate">—</b></div><div class="desk-stat"><small>OPEN POSITIONS</small><b id="deskPositions">0</b></div><div class="desk-stat"><small>AVG. 24H MOVE</small><b id="deskChange">—</b></div><div class="desk-mini-card"><small>VOLUME LEADER</small><b id="deskWhale">SCANNING…</b><span id="deskWhaleVol">LIVE QUOTE VOLUME</span></div></aside>
@@ -207,6 +291,7 @@ function renderDesk(s){
  el("deskPositionQty").textContent=pos?qty.toFixed(6):"—";
  const cash=Number(s.cash)||0,allValue=holdings.reduce((v,[a,p])=>v+(Number(p.qty)||0)*(Number(px[a])||Number(s.prices?.[a])||Number(p.entryPrice)||0),0);
  const net=cash+allValue-(Number(s.initialCapital)||100);
+ el("headerPnl").textContent=(net>=0?"+":"")+money(net);el("headerPnl").style.color=net>=0?"#f2d16c":"#ed6570";el("headerBalance").textContent=money(equity);el("headerTrades").textContent=String(trades.length);
  el("deskNetPnl").textContent=(net>=0?"+":"")+money(net);
  el("deskNetPnl").style.color=net>=0?"#28c99a":"#ed6570";
  const rsi=el("rsiValue")?.textContent||"—",sma=el("emaValue")?.textContent||"—",depth=el("spread")?.textContent||"—";
@@ -289,7 +374,7 @@ async function account(){
   let r=await fetch("/api/state?ts="+Date.now(),{cache:"no-store"});
   if(!r.ok)throw Error("state.json not available");
   const s=await r.json(); paperState=s; renderLivePortfolio(); renderPerformance(s); renderDesk(s); renderOrbit(s);
-  renderDesk(s); el("lastRun").textContent="Cloud engine: "+(s.lastRun?new Date(s.lastRun).toLocaleString():"—")+" · Engine "+(s.engineVersion||"");
+  el("lastRun").textContent="Cloud engine: "+(s.lastRun?new Date(s.lastRun).toLocaleString():"—")+" · Engine "+(s.engineVersion||"");
   el("history").innerHTML=(s.trades||[]).slice().reverse().slice(0,15).map(t=>"<tr><td>"+new Date(t.time).toLocaleTimeString()+"</td><td class='"+(t.side==="BUY"?"up":"down")+"'>"+t.side+"</td><td>"+t.asset+"</td><td>"+(+t.qty).toFixed(6)+"</td><td>"+money(t.price)+"</td><td>"+(t.reason||"—")+"</td></tr>").join("")||"<tr><td colspan='6'>No trades</td></tr>";
   let names={scanner:"SCANNER",tide:"TIDE",skeptic:"SKEPTIC",sizer:"SIZER",trader:"TRADER",risk:"RISK",diary:"DIARY"};
   el("agents").innerHTML=Object.entries(names).map(([id,n])=>{let a=s.agents?.[id]||{},good=["OK","SAVED","TRADED"].includes(a.status);return "<div class='agent'><i class='dot' style='background:"+(good?"var(--green)":a.status==="BLOCKED"?"var(--red)":"var(--orange)")+"'></i><div><b>"+n+"</b><small>"+(a.message||"Waiting for next cycle")+"</small></div><em>"+(a.status||"WAIT")+"</em></div>"}).join("");
