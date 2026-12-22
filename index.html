@@ -215,6 +215,29 @@ main{max-width:1800px;padding:10px 14px 16px;gap:10px}
 .two-orbit-rings .orbit-agent[data-status="ACTIVE"] i,.two-orbit-rings .orbit-agent[data-status="TRADED"] i,.two-orbit-rings .orbit-agent[data-status="OK"] i{background:var(--green);box-shadow:0 0 8px var(--green)}
 .two-orbit-rings .orbit-agent[data-status="BLOCKED"] i{background:var(--red);box-shadow:0 0 8px var(--red)}
 .two-orbit-rings .orbit-agent{width:54px;height:44px;padding:2px;gap:1px}
+
+/* Graphic-only agent orbit: icons instead of text labels */
+.two-orbit-rings .orbit-agent{width:48px;height:48px;border-radius:50%;padding:0;gap:0;background:radial-gradient(circle at 32% 25%,#263744,#080d12 72%);border:1.5px solid #687987;box-shadow:0 0 12px #111a;display:flex;align-items:center;justify-content:center}
+.two-orbit-rings .orbit-agent b,.two-orbit-rings .orbit-agent small,.two-orbit-rings .orbit-agent em{display:none}
+.two-orbit-rings .orbit-agent i{display:none}
+.two-orbit-rings .orbit-agent:before{font-size:23px;line-height:1;filter:drop-shadow(0 0 5px #8fc8ff66)}
+.two-orbit-rings .orbit-agent[data-orbit-agent="scanner"]:before{content:"⌕"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="tide"]:before{content:"〰"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="skeptic"]:before{content:"⛨"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="sizer"]:before{content:"◫"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="trader"]:before{content:"⇄"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="risk"]:before{content:"⚖"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="diary"]:before{content:"▤"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="news"]:before{content:"▣"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="correlation"]:before{content:"⌘"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="volatility"]:before{content:"∿"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="execution"]:before{content:"⚡"}
+.two-orbit-rings .orbit-agent[data-orbit-agent="portfolio"]:before{content:"◈"}
+.two-orbit-rings .orbit-agent[data-status="ACTIVE"],.two-orbit-rings .orbit-agent[data-status="TRADED"],.two-orbit-rings .orbit-agent[data-status="OK"]{border-color:#24d6a0;box-shadow:0 0 7px #24d6a077,0 0 18px #24d6a033}
+.two-orbit-rings .orbit-agent[data-status="WARNING"],.two-orbit-rings .orbit-agent[data-status="WARMING_UP"],.two-orbit-rings .orbit-agent[data-status="WAIT"]{border-color:#d7a43d;box-shadow:0 0 7px #d7a43d66}
+.two-orbit-rings .orbit-agent[data-status="BLOCKED"],.two-orbit-rings .orbit-agent[data-status="ERROR"],.two-orbit-rings .orbit-agent[data-status="OFFLINE"]{border-color:#ed5967;box-shadow:0 0 8px #ed596766}
+@media(max-width:620px){.two-orbit-rings .orbit-agent{width:40px;height:40px}.two-orbit-rings .orbit-agent:before{font-size:20px}}
+
 .two-orbit-rings .orbit-agent b{font-size:6.5px;line-height:1.05}
 .two-orbit-rings .orbit-agent small{font-size:5.5px;line-height:1.05}
 .two-orbit-rings .orbit-agent i{display:block;width:5px;height:5px;border-radius:50%;background:var(--orange);box-shadow:0 0 5px currentColor}
