@@ -126,6 +126,67 @@ async function main() {
   const dailyPnlBeforeEntry=equity()-state.dayStartEquity;
   const riskAllowed=dailyPnlBeforeEntry>-DAILY_LOSS_LIMIT;
   agent("risk",riskAllowed?"OK":"BLOCKED",riskAllowed?"Έλεγχος ημερήσιας ζημιάς και ορίων θέσεων πέρασε.":"Μπλοκαρίστηκαν νέες αγορές λόγω ημερήσιου ορίου ζημιάς.",{exits,dailyPnlGBP:round(dailyPnlBeforeEntry),dailyLossLimitGBP:DAILY_LOSS_LIMIT,stopLossPct:5,takeProfitPct:8,feePctPerSide:FEE_RATE*100,slippagePctPerSide:SLIPPAGE_RATE*100,dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
+  // Agent 8 — News: read a public RSS feed; headlines are risk context, not trade triggers.
+  try {
+    const response=await fetch("https://www.coindesk.com/arc/outboundfeeds/rss/",{headers:{"user-agent":"AgentCryptoPaperDashboard/1.0"},signal:AbortSignal.timeout(8000)});
+    if(!response.ok) throw new Error("News feed HTTP "+response.status);
+    const xml=await response.text();
+    const headlines=[...xml.matchAll(/<item[\s\S]*?<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>[\s\S]*?<\/item>/gi)].slice(0,20).map(m=>m[1].replace(/<[^>]+>/g," ").trim());
+    const riskWords=/hack|exploit|lawsuit|ban|halt|outage|liquidat|sec |regulat|breach|bankrupt|attack/i;
+    const flagged=headlines.filter(t=>riskWords.test(t));
+    agent("news",headlines.length?"OK":"WARMING_UP",headlines.length?"Παρακολουθεί δημόσιες crypto ειδήσεις και επισημαίνει πιθανούς κινδύνους.":"Η ροή ειδήσεων δεν επέστρεψε τίτλους.",{source:"CoinDesk RSS",headlineCount:headlines.length,flaggedHeadlines:flagged.slice(0,5),latestHeadlines:headlines.slice(0,5),tradeImpact:"risk context only; no automatic buy/sell"});
+  } catch(e) {
+    agent("news","WARMING_UP","Η δημόσια ροή ειδήσεων δεν είναι διαθέσιμη σε αυτόν τον κύκλο.",{source:"CoinDesk RSS",error:e.message});
+  }
+
+  // Agent 9 — Correlation: compare recent one-minute returns across assets.
+  const corrPairs=[],returnSeries={};
+  for(const asset of Object.keys(ASSETS)){
+    const vals=state.priceHistory[asset]||[];
+    returnSeries[asset]=vals.slice(1).map((v,i)=>vals[i]>0?(v/vals[i]-1):0).slice(-30);
+  }
+  const corr=(a,b)=>{
+    const n=Math.min(a.length,b.length);if(n<10)return null;
+    const x=a.slice(-n),y=b.slice(-n),mx=x.reduce((s,v)=>s+v,0)/n,my=y.reduce((s,v)=>s+v,0)/n;
+    let cov=0,vx=0,vy=0;for(let i=0;i<n;i++){const dx=x[i]-mx,dy=y[i]-my;cov+=dx*dy;vx+=dx*dx;vy+=dy*dy;}
+    return vx&&vy?cov/Math.sqrt(vx*vy):null;
+  };
+  const corrAssets=Object.keys(ASSETS);
+  for(let i=0;i<corrAssets.length;i++)for(let j=i+1;j<corrAssets.length;j++){
+    const value=corr(returnSeries[corrAssets[i]],returnSeries[corrAssets[j]]);
+    if(value!==null)corrPairs.push({a:corrAssets[i],b:corrAssets[j],correlation:round(value)});
+  }
+  const strongest=corrPairs.slice().sort((a,b)=>Math.abs(b.correlation)-Math.abs(a.correlation)).slice(0,5);
+  agent("correlation",corrPairs.length?"OK":"WARMING_UP",corrPairs.length?"Υπολογίζει συσχέτιση από κοινά πρόσφατα returns.":"Χρειάζονται περισσότερα κοινά δείγματα τιμών.",{pairsCalculated:corrPairs.length,topPairs:strongest,window:"up to 30 one-minute returns",note:"short sample; descriptive, not predictive"});
+
+  // Agent 10 — Volatility: rolling realized volatility of recent returns.
+  const volatility={};
+  for(const asset of Object.keys(ASSETS)){
+    const rts=returnSeries[asset],n=rts.length;
+    if(n<10){volatility[asset]={status:"WARMING_UP",samples:n};continue;}
+    const mean=rts.reduce((s,v)=>s+v,0)/n,variance=rts.reduce((s,v)=>s+(v-mean)**2,0)/n,sigma=Math.sqrt(variance);
+    volatility[asset]={status:"OK",samples:n,meanReturnPct:round(mean*100),volatilityPct:round(sigma*100),regime:sigma>=0.01?"HIGH":sigma>=0.004?"MEDIUM":"LOW"};
+  }
+  const volReady=Object.values(volatility).filter(v=>v.status==="OK").length;
+  agent("volatility",volReady?"OK":"WARMING_UP",volReady?"Μετρά κυλιόμενη μεταβλητότητα 30 πρόσφατων αποδόσεων.":"Χρειάζονται περισσότερα δείγματα για μεταβλητότητα.",{readyAssets:volReady,assets:volatility,method:"rolling standard deviation of one-minute returns"});
+
+  // Agent 11 — Execution: estimate live bid/ask spread from public Binance book tickers.
+  try {
+    const symbols=Object.keys(ASSETS).map(a=>a+"USDT"),query=encodeURIComponent(JSON.stringify(symbols));
+    const books=await getJson("https://api.binance.com/api/v3/ticker/bookTicker?symbols="+query),bookMap={};
+    for(const b of books||[]){const bid=Number(b.bidPrice),ask=Number(b.askPrice);if(bid>0&&ask>0)bookMap[b.symbol]={bid,ask,spreadBps:round((ask-bid)/((ask+bid)/2)*10000)};}
+    const spreads=Object.values(bookMap).map(x=>x.spreadBps).sort((a,b)=>a-b),median=spreads.length?spreads[Math.floor(spreads.length/2)]:null;
+    agent("execution",spreads.length?"OK":"WARMING_UP",spreads.length?"Ελέγχει bid/ask spread πριν από την προσομοίωση εκτέλεσης.":"Δεν ελήφθησαν στοιχεία order book.",{assets:bookMap,medianSpreadBps:median,coverage:spreads.length+"/"+symbols.length,model:"paper execution includes configured fee and slippage"});
+  } catch(e) {
+    agent("execution","WARMING_UP","Το order-book feed δεν είναι διαθέσιμο· χρησιμοποιείται μόνο το μοντέλο κόστους.",{error:e.message,feePctPerSide:FEE_RATE*100,slippagePctPerSide:SLIPPAGE_RATE*100});
+  }
+
+  // Agent 12 — Portfolio: audit weights, concentration and cash reserve.
+  const portfolioEquity=equity(),portfolioPositions=Object.entries(state.holdings).map(([asset,h])=>({asset,valueGBP:round((Number(h.qty)||0)*prices[asset]),weightPct:portfolioEquity>0?round((Number(h.qty)||0)*prices[asset]/portfolioEquity*100):0}));
+  const largestWeight=portfolioPositions.reduce((m,p)=>Math.max(m,p.weightPct),0),cashWeight=portfolioEquity>0?round(state.cash/portfolioEquity*100):100;
+  const portfolioAllowed=portfolioEquity>0&&largestWeight<=25&&investedValue()<=MAX_INVESTED;
+  agent("portfolio",portfolioAllowed?"OK":"BLOCKED",portfolioAllowed?"Ελέγχει κατανομή, συγκέντρωση θέσεων και διαθέσιμα μετρητά.":"Εντοπίστηκε υπέρβαση ορίου συγκέντρωσης ή επενδεδυμένου κεφαλαίου.",{equityGBP:round(portfolioEquity),cashGBP:round(state.cash),cashWeightPct:cashWeight,investedGBP:round(investedValue()),investedLimitGBP:MAX_INVESTED,largestPositionWeightPct:largestWeight,maxPositionWeightPct:25,positions:portfolioPositions});
+
   // Agent 5 — Trader: apply exits and at most one new paper entry per cycle.
   let entry=null;
   const investedAfterExits=investedValue();
