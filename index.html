@@ -554,9 +554,9 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
   const w=stage.clientWidth,h=stage.clientHeight;
   if(w&&h){
    const mobile=window.matchMedia("(max-width:620px)").matches;
-   /* Match the actual CSS orbit radii and keep each node fully on its track. */
-   const coinRadius=(mobile?155:195)-(mobile?38:47);
-   const agentRadius=(mobile?110:130)-24;
+   /* Place node centres directly on the CSS orbital rings: r3 for coins, r2 for agents. */
+   const coinRadius=mobile?155:195;
+   const agentRadius=mobile?110:130;
    const t=(now-start)/1000,cx=w/2,cy=h/2;
    const place=(nodes,radius,direction,offset,dotMap,isAgent)=>{
     const step=Math.PI*2/Math.max(1,nodes.length);
