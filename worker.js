@@ -11,6 +11,8 @@ const MAX_INVESTED = 60;
 const DAILY_LOSS_LIMIT = 3;
 const STOP_LOSS = 0.05;
 const TAKE_PROFIT = 0.08;
+const TRAIL_ACTIVATE = 0.03;
+const TRAIL_GIVEBACK = 0.015;
 const FEE_RATE = 0.001;
 const SLIPPAGE_RATE = 0.0005;
 const COOLDOWN_MS = 30 * 60 * 1000;
@@ -106,7 +108,13 @@ async function main() {
     Math.abs(s.price-s.sma)/s.sma<=0.05 &&
     Date.now()-Number(state.lastTradeAt[a]||0)>=COOLDOWN_MS &&
     !state.holdings[a]
-  ).map(([asset,s])=>({asset,...s,score:(35-s.rsi)*2+Math.max(0,4-Math.abs(s.price-s.sma)/s.sma*100)*2}))
+  ).map(([asset,s])=>{
+    const closed=state.trades.filter(t=>t.side==="SELL"&&t.asset===asset&&Number.isFinite(Number(t.realizedPnlGBP)));
+    const wins=closed.filter(t=>Number(t.realizedPnlGBP)>0).length;
+    const winRate=closed.length?wins/closed.length:0.5;
+    const learningAdjustment=closed.length>=3?(winRate-0.5)*4:0;
+    return {asset,...s,closedTrades:closed.length,winRate,learningAdjustment,score:(35-s.rsi)*2+Math.max(0,4-Math.abs(s.price-s.sma)/s.sma*100)*2+learningAdjustment};
+  })
    .sort((a,b)=>b.score-a.score);
   const blocked=Object.entries(signals).filter(([a,s])=>s.rsi===null||s.sma===null).map(([a])=>a);
   agent("skeptic",blocked.length?"WARMING_UP":"OK",candidates.length?"Σύγκρινε τα σήματα και ταξινόμησε τις καλύτερες ευκαιρίες.":"Δεν βρέθηκε ακόμη έγκυρη ευκαιρία.",{rankedCandidates:candidates.map((c,i)=>({rank:i+1,asset:c.asset,score:round(c.score),rsi:round(c.rsi),distanceFromSmaPct:round(Math.abs(c.price-c.sma)/c.sma*100)})),waitingForSamples:blocked,entryRule:"RSI <40 and within 5% of SMA20; best score wins",cooldownMinutes:30});
@@ -120,13 +128,20 @@ async function main() {
   for(const [asset,h] of Object.entries({...state.holdings})){
     const p=prices[asset],ret=(p-h.entryPrice)/h.entryPrice;
     h.peakPrice=Math.max(h.peakPrice||h.entryPrice,p);
+    const peakRet=(h.peakPrice-h.entryPrice)/h.entryPrice;
+    const pullbackFromPeak=h.peakPrice>0?(h.peakPrice-p)/h.peakPrice:0;
     if(ret<=-STOP_LOSS){if(sell(asset,p,"Stop-loss 5%"))exits++;}
     else if(ret>=TAKE_PROFIT){if(sell(asset,p,"Take-profit 8%"))exits++;}
-    else if(ret>=0.02 && signals[asset].rsi!==null && signals[asset].rsi>=72){if(sell(asset,p,"RSI profit exit >=72"))exits++;}
+    else if(peakRet>=TRAIL_ACTIVATE && pullbackFromPeak>=TRAIL_GIVEBACK && ret>0){if(sell(asset,p,"Trailing profit lock: peak +3%, pullback 1.5%"))exits++;}
+    else if(ret>=0.02 && signals[asset].rsi!==null && signals[asset].rsi>=68){if(sell(asset,p,"RSI profit exit >=68"))exits++;}
   }
   const dailyPnlBeforeEntry=equity()-state.dayStartEquity;
   const riskAllowed=dailyPnlBeforeEntry>-DAILY_LOSS_LIMIT;
-  agent("risk",riskAllowed?"OK":"BLOCKED",riskAllowed?"Έλεγχος ημερήσιας ζημιάς και ορίων θέσεων πέρασε.":"Μπλοκαρίστηκαν νέες αγορές λόγω ημερήσιου ορίου ζημιάς.",{exits,dailyPnlGBP:round(dailyPnlBeforeEntry),dailyLossLimitGBP:DAILY_LOSS_LIMIT,stopLossPct:5,takeProfitPct:8,feePctPerSide:FEE_RATE*100,slippagePctPerSide:SLIPPAGE_RATE*100,dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
+  agent("risk",riskAllowed?"OK":"BLOCKED",riskAllowed?"Έλεγχος ημερήσιας ζημιάς και ορίων θέσεων πέρασε.":"Μπλοκαρίστηκαν νέες αγορές λόγω ημερήσιου ορίου ζημιάς.",{exits,dailyPnlGBP:round(dailyPnlBeforeEntry),dailyLossLimitGBP:DAILY_LOSS_LIMIT,stopLossPct:5,takeProfitPct:8,trailingActivationPct:TRAIL_ACTIVATE*100,trailingGivebackPct:TRAIL_GIVEBACK*100,feePctPerSide:FEE_RATE*100,slippagePctPerSide:SLIPPAGE_RATE*100,dailyBuyCount:state.dailyBuyCount,maxDailyBuys:MAX_DAILY_BUYS});
+  const closedHistory=state.trades.filter(t=>t.side==="SELL"&&Number.isFinite(Number(t.realizedPnlGBP)));
+  const winsHistory=closedHistory.filter(t=>Number(t.realizedPnlGBP)>0);
+  const learningSummary={closedTrades:closedHistory.length,wins:winsHistory.length,losses:closedHistory.length-winsHistory.length,winRatePct:closedHistory.length?round(winsHistory.length/closedHistory.length*100):null,realizedPnlGBP:round(closedHistory.reduce((sum,t)=>sum+Number(t.realizedPnlGBP),0)),method:"adaptive ranking from recorded closed-trade win rate; minimum 3 closed trades per asset"};
+  agent("learning","ACTIVE","Αναλύει τα αποτελέσματα κλεισμένων συναλλαγών και προσαρμόζει τη βαθμολογία ευκαιριών.",learningSummary);
   // Agent 8 — News: try multiple public RSS feeds and preserve last-known-good data.
   state.news ||= {lastSuccessAt:null,headlines:[],flaggedHeadlines:[],headlineCount:0,source:"RSS"};
   const decodeXml=s=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
