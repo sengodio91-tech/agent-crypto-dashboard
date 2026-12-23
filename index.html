@@ -534,21 +534,25 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
  button.addEventListener("click",()=>{if(playing)stop();else start().catch(()=>{button.textContent="TAP TO ENABLE SOUND";});});
 })();
 
-/* Frame-based orbital layout: no CSS motion-path dependency. */
+/* Frame-based orbital layout + live energy links to agents taking part in trades. */
 (function startOrbitMotion(){
  const stage=document.querySelector(".orbit-stage.two-orbit-rings");
  if(!stage)return;
  const coins=[...stage.querySelectorAll(".orbit-coin")];
  const agents=[...stage.querySelectorAll(".orbit-agent")];
+ const ns="http://www.w3.org/2000/svg";
+ let links=stage.querySelector(".agent-link-layer");
+ if(!links){links=document.createElementNS(ns,"svg");links.setAttribute("class","agent-link-layer");links.setAttribute("aria-hidden","true");stage.insertBefore(links,stage.firstChild);}
+ const lines=new Map();
+ agents.forEach(node=>{const line=document.createElementNS(ns,"line");line.setAttribute("class","agent-energy-link");links.appendChild(line);lines.set(node,line);});
  const start=performance.now();
- let lastLayout=0;
  function frame(now){
   const w=stage.clientWidth,h=stage.clientHeight;
   if(w&&h){
    const mobile=window.matchMedia("(max-width:620px)").matches;
    const coinRadius=Math.max(65,Math.min(w/2-(mobile?25:32),h/2-(mobile?25:32)));
    const agentRadius=Math.max(42,Math.min(w/2-(mobile?25:32),h/2-(mobile?25:32))*(mobile?.66:.70));
-   const t=(now-start)/1000;
+   const t=(now-start)/1000,cx=w/2,cy=h/2;
    const place=(nodes,radius,direction,offset)=>{
     const step=Math.PI*2/Math.max(1,nodes.length);
     nodes.forEach((node,i)=>{
@@ -556,8 +560,18 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
      const x=Math.cos(a)*radius,y=Math.sin(a)*radius;
      node.style.left="50%";node.style.top="50%";
      node.style.transform="translate3d(calc(-50% + "+x.toFixed(2)+"px),calc(-50% + "+y.toFixed(2)+"px),0)";
+     if(lines.has(node)){
+      const line=lines.get(node),status=node.dataset.status||"WAIT";
+      const active=status==="ACTIVE"||status==="TRADED";
+      line.setAttribute("x1",cx);line.setAttribute("y1",cy);
+      line.setAttribute("x2",cx+x*.86);line.setAttribute("y2",cy+y*.86);
+      line.style.opacity=active?"1":"0";
+      line.classList.toggle("is-active",active);
+     }
     });
    };
+   links.setAttribute("viewBox","0 0 "+w+" "+h);
+   links.setAttribute("width",w);links.setAttribute("height",h);
    place(coins,coinRadius,1,-Math.PI/2);
    place(agents,agentRadius,-1,-Math.PI/2);
   }
@@ -657,4 +671,12 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
  .two-orbit-rings .orbit-coin .orbit-bubble{width:39px!important;height:39px!important;min-width:39px!important}
  .two-orbit-rings .orbit-coin .orbit-bubble b{font-size:12px!important}
 }
+</style>
+
+<style>
+/* Fine luminous beams from the core to agents while they are actively processing/trading */
+.two-orbit-rings .agent-link-layer{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none}
+.two-orbit-rings .agent-energy-link{stroke:#69dfff;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:5 6;opacity:0;filter:drop-shadow(0 0 3px #58dfff) drop-shadow(0 0 7px #58dfff);transition:opacity .22s ease}
+.two-orbit-rings .agent-energy-link.is-active{animation:agentEnergyFlow .65s linear infinite}
+@keyframes agentEnergyFlow{to{stroke-dashoffset:-22}}
 </style>
