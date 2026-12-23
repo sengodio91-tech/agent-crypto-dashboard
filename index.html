@@ -554,9 +554,9 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
   const w=stage.clientWidth,h=stage.clientHeight;
   if(w&&h){
    const mobile=window.matchMedia("(max-width:620px)").matches;
-   const edge=Math.min(w/2-(mobile?25:32),h/2-(mobile?25:32));
-   const coinRadius=Math.max(65,edge);
-   const agentRadius=Math.max(42,edge*(mobile?.66:.70));
+   /* Match the actual CSS orbit radii and keep each node fully on its track. */
+   const coinRadius=(mobile?155:195)-(mobile?38:47);
+   const agentRadius=(mobile?110:130)-24;
    const t=(now-start)/1000,cx=w/2,cy=h/2;
    const place=(nodes,radius,direction,offset,dotMap,isAgent)=>{
     const step=Math.PI*2/Math.max(1,nodes.length);
@@ -572,8 +572,9 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
      }
      (dotMap.get(node)||[]).forEach((dot,j)=>{
       const phase=(t*(isAgent?.42:.34)+j/3+i*.173)%1;
-      dot.setAttribute("cx",cx+x*phase*.88);
-      dot.setAttribute("cy",cy+y*phase*.88);
+      /* The particle reaches the node centre, not an arbitrary point short of it. */
+      dot.setAttribute("cx",cx+x*phase);
+      dot.setAttribute("cy",cy+y*phase);
       dot.style.opacity=active?String(.25+.75*Math.sin(Math.PI*phase)):"0";
      });
     });
