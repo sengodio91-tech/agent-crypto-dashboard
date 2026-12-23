@@ -534,56 +534,54 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
  button.addEventListener("click",()=>{if(playing)stop();else start().catch(()=>{button.textContent="TAP TO ENABLE SOUND";});});
 })();
 
-/* Orbit beams: subtle live paths to every crypto + active paths to working agents. */
+/* Orbit particles: moving light dots travel from the core to assets and active agents. */
 (function startOrbitMotion(){
  const stage=document.querySelector(".orbit-stage.two-orbit-rings");
  if(!stage)return;
  const coins=[...stage.querySelectorAll(".orbit-coin")];
  const agents=[...stage.querySelectorAll(".orbit-agent")];
  const ns="http://www.w3.org/2000/svg";
- let links=stage.querySelector(".agent-link-layer");
- if(!links){links=document.createElementNS(ns,"svg");links.setAttribute("class","agent-link-layer");links.setAttribute("aria-hidden","true");stage.insertBefore(links,stage.firstChild);}
- const makeLine=cls=>{const line=document.createElementNS(ns,"line");line.setAttribute("class",cls);links.appendChild(line);return line;};
- const coinLines=new Map(),agentLines=new Map();
- coins.forEach(node=>coinLines.set(node,makeLine("crypto-energy-link")));
- agents.forEach(node=>agentLines.set(node,makeLine("agent-energy-link")));
+ let layer=stage.querySelector(".agent-link-layer");
+ if(!layer){layer=document.createElementNS(ns,"svg");layer.setAttribute("class","agent-link-layer");layer.setAttribute("aria-hidden","true");stage.insertBefore(layer,stage.firstChild);}
+ layer.innerHTML="";
+ const makeParticles=(nodes,cls)=>new Map(nodes.map(node=>[node,[0,1,2].map((j)=>{
+  const dot=document.createElementNS(ns,"circle");dot.setAttribute("r",cls==="crypto-particle"?"2.1":"2.3");dot.setAttribute("class",cls);layer.appendChild(dot);return dot;
+ })]));
+ const coinDots=makeParticles(coins,"crypto-particle");
+ const agentDots=makeParticles(agents,"agent-particle");
  const start=performance.now();
  function frame(now){
   const w=stage.clientWidth,h=stage.clientHeight;
   if(w&&h){
    const mobile=window.matchMedia("(max-width:620px)").matches;
-   const coinRadius=Math.max(65,Math.min(w/2-(mobile?25:32),h/2-(mobile?25:32)));
-   const agentRadius=Math.max(42,Math.min(w/2-(mobile?25:32),h/2-(mobile?25:32))*(mobile?.66:.70));
+   const edge=Math.min(w/2-(mobile?25:32),h/2-(mobile?25:32));
+   const coinRadius=Math.max(65,edge);
+   const agentRadius=Math.max(42,edge*(mobile?.66:.70));
    const t=(now-start)/1000,cx=w/2,cy=h/2;
-   const place=(nodes,radius,direction,offset,lineMap,isAgent)=>{
+   const place=(nodes,radius,direction,offset,dotMap,isAgent)=>{
     const step=Math.PI*2/Math.max(1,nodes.length);
     nodes.forEach((node,i)=>{
      const a=offset+i*step+direction*t*(Math.PI*2/(direction>0?36:28));
      const x=Math.cos(a)*radius,y=Math.sin(a)*radius;
      node.style.left="50%";node.style.top="50%";
      node.style.transform="translate3d(calc(-50% + "+x.toFixed(2)+"px),calc(-50% + "+y.toFixed(2)+"px),0)";
-     const line=lineMap.get(node);
-     if(line){
-      line.setAttribute("x1",cx);line.setAttribute("y1",cy);
-      line.setAttribute("x2",cx+x*.84);line.setAttribute("y2",cy+y*.84);
-      if(isAgent){
-       const active=node.dataset.status==="ACTIVE";
-       const traded=node.dataset.status==="TRADED";
-       node.classList.toggle("is-working",active);
-       node.classList.toggle("has-traded",traded);
-       line.style.opacity=active?"1":traded?".72":"0";
-       line.classList.toggle("is-active",active||traded);
-      }else{
-       line.style.opacity=".32";
-       line.classList.add("is-active");
-      }
+     const active=!isAgent||node.dataset.status==="ACTIVE"||node.dataset.status==="TRADED";
+     if(isAgent){
+      node.classList.toggle("is-working",node.dataset.status==="ACTIVE");
+      node.classList.toggle("has-traded",node.dataset.status==="TRADED");
      }
+     (dotMap.get(node)||[]).forEach((dot,j)=>{
+      const phase=(t*(isAgent?.42:.34)+j/3+i*.173)%1;
+      dot.setAttribute("cx",cx+x*phase*.88);
+      dot.setAttribute("cy",cy+y*phase*.88);
+      dot.style.opacity=active?String(.25+.75*Math.sin(Math.PI*phase)):"0";
+     });
     });
    };
-   links.setAttribute("viewBox","0 0 "+w+" "+h);
-   links.setAttribute("width",w);links.setAttribute("height",h);
-   place(coins,coinRadius,1,-Math.PI/2,coinLines,false);
-   place(agents,agentRadius,-1,-Math.PI/2,agentLines,true);
+   layer.setAttribute("viewBox","0 0 "+w+" "+h);
+   layer.setAttribute("width",w);layer.setAttribute("height",h);
+   place(coins,coinRadius,1,-Math.PI/2,coinDots,false);
+   place(agents,agentRadius,-1,-Math.PI/2,agentDots,true);
   }
   requestAnimationFrame(frame);
  }
@@ -766,4 +764,10 @@ html body .orbit-stage.two-orbit-rings .orbit-agent.has-traded{
  box-shadow:0 0 0 1px rgba(40,210,157,.12),0 0 9px rgba(40,210,157,.20)!important;
 }
 @keyframes agentLoadingHalo{to{transform:rotate(360deg)}}
+</style>
+
+<style>
+/* No beams or connecting strokes: only small moving particles */
+.two-orbit-rings .crypto-particle{fill:#f2d27a;filter:drop-shadow(0 0 3px #e9bd58) drop-shadow(0 0 6px rgba(233,189,88,.55))}
+.two-orbit-rings .agent-particle{fill:#75e6ff;filter:drop-shadow(0 0 3px #58dfff) drop-shadow(0 0 6px rgba(88,223,255,.65))}
 </style>
