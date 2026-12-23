@@ -34,7 +34,7 @@ state.dayKey ||= today;
 state.dayStartEquity = Number(state.dayStartEquity ?? INITIAL);
 state.lastTradeAt ||= {};
 state.dailyBuyCount = Number(state.dailyBuyCount ?? 0);
-state.engineVersion = "2.3.0";
+state.engineVersion = "3.0.0";
 const prices = {};
 const signals = {};
 const agentResults = {};
@@ -91,33 +91,81 @@ async function main() {
     prices[asset]=p;
   }
   agent("scanner","OK","Σάρωσε 10 αγορές και έλαβε έγκυρες τιμές GBP.",{assets:Object.keys(ASSETS),source:"CoinGecko"});
-  // Agent 2 — Tide: update indicators using one-minute persisted market samples.
+  // Agent 2 — Tide: use completed 1h candles, not repeated one-minute spot snapshots.
+  const candleResults=await Promise.all(Object.keys(ASSETS).map(async asset=>{
+    try{
+      const rows=await getJson("https://api.binance.com/api/v3/klines?symbol="+asset+"USDT&interval=1h&limit=120");
+      const completed=rows.filter(k=>Number(k[6])<Date.now()).map(k=>({close:Number(k[4]),high:Number(k[2]),low:Number(k[3]),volume:Number(k[5])}));
+      if(completed.length<60)throw new Error("Insufficient completed 1h candles");
+      return [asset,completed];
+    }catch(e){return [asset,{error:e.message}];}
+  }));
+  const candleMap=Object.fromEntries(candleResults);
+  const ema=(values,period)=>{
+    if(values.length<period)return null;
+    const k=2/(period+1);let value=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+    for(let i=period;i<values.length;i++)value=values[i]*k+value*(1-k);
+    return value;
+  };
+  const macd=values=>{
+    if(values.length<35)return null;
+    const line=values.map((_,i)=>{const e12=ema(values.slice(0,i+1),12),e26=ema(values.slice(0,i+1),26);return e12!==null&&e26!==null?e12-e26:null;}).filter(Number.isFinite);
+    if(line.length<10)return null;
+    const signalLine=ema(line,9),previousLine=line.slice(0,-1),previousSignal=ema(previousLine,9);
+    return {histogram:line[line.length-1]-signalLine,improving:previousSignal!==null&&(line[line.length-1]-signalLine)>(previousLine[previousLine.length-1]-previousSignal)};
+  };
+  const candleErrors=[];
   for(const asset of Object.keys(ASSETS)){
-    const hist=state.priceHistory[asset] ||= [];
-    hist.push(prices[asset]);
-    state.priceHistory[asset]=hist.slice(-100);
-    const vals=state.priceHistory[asset];
-    const sma=vals.length>=20?vals.slice(-20).reduce((a,b)=>a+b,0)/20:null;
-    signals[asset]={price:prices[asset],rsi:rsi(vals),sma,samples:vals.length};
+    const rows=candleMap[asset];
+    if(!Array.isArray(rows)){signals[asset]={price:prices[asset],ready:false,error:rows?.error||"No candle data"};candleErrors.push(asset);continue;}
+    const closes=rows.map(x=>x.close),volumes=rows.map(x=>x.volume),last=closes.length-1;
+    const r=rsi(closes,last),e20=ema(closes,20),e50=ema(closes,50),e50prev=ema(closes.slice(0,-6),50),m=macd(closes);
+    const volAvg=volumes.slice(-21,-1).reduce((a,b)=>a+b,0)/20;
+    const volumeRatio=volAvg>0?volumes[last]/volAvg:null;
+    const avgRange=rows.slice(-14).reduce((sum,x)=>sum+(x.high-x.low),0)/14;
+    const atrPct=closes[last]>0?avgRange/closes[last]*100:null;
+    const distance20=e20?(closes[last]/e20-1)*100:null,distance50=e50?(closes[last]/e50-1)*100:null;
+    const trendUp=e20!==null&&e50!==null&&e20>e50&&e50prev!==null&&e50>=e50prev;
+    const nearSupport=distance50!==null&&distance50>=-2.5&&distance50<=2.0;
+    const momentumOK=m!==null&&(m.improving||m.histogram>=0),volumeOK=volumeRatio!==null&&volumeRatio>=0.75;
+    signals[asset]={price:prices[asset],ready:r!==null&&e20!==null&&e50!==null&&m!==null,rsi:r,ema20:e20,ema50:e50,
+      ema50SlopePct:e50prev?(e50/e50prev-1)*100:null,macdHistogram:m?.histogram??null,macdImproving:m?.improving??false,
+      volumeRatio,atrPct,distanceFromEma20Pct:distance20,distanceFromEma50Pct:distance50,
+      trendUp,nearSupport,momentumOK,volumeOK,samples:closes.length,timeframe:"1h"};
   }
-  const warm=Object.values(signals).filter(x=>x.rsi!==null&&x.sma!==null).length;
-  agent("tide","OK","Υπολόγισε RSI 14 και SMA 20 από αποθηκευμένα δείγματα.",{readyAssets:warm,totalAssets:Object.keys(ASSETS).length});
-  // Agent 3 — Skeptic: block entries when the sample window is incomplete or indicators disagree.
-  const candidates=Object.entries(signals).filter(([a,s])=>
-    s.rsi!==null && s.sma!==null && s.rsi<40 &&
-    Math.abs(s.price-s.sma)/s.sma<=0.05 &&
-    Date.now()-Number(state.lastTradeAt[a]||0)>=COOLDOWN_MS &&
-    !state.holdings[a]
-  ).map(([asset,s])=>{
+  const readyAssets=Object.values(signals).filter(x=>x.ready).length;
+  agent("tide",readyAssets===Object.keys(ASSETS).length?"OK":"WARNING",
+    "Ανέλυσε ολοκληρωμένα ωριαία κεριά αντί για στιγμιαίες τιμές.",
+    {timeframe:"1h",readyAssets,totalAssets:Object.keys(ASSETS).length,failedAssets:candleErrors,
+      indicators:["RSI14","EMA20","EMA50 and slope","MACD histogram and direction","relative volume","14-bar average range"]});
+  // Agent 3 — Skeptic: reject weak pullbacks and expose the reason for every rejection.
+  const assessments=Object.entries(signals).map(([asset,s])=>{
+    const reasons=[];
+    if(!s.ready)reasons.push("Ανεπαρκή δεδομένα ωριαίων κεριών");
+    else{
+      if(s.rsi<27||s.rsi>48)reasons.push("RSI εκτός ζώνης pullback 27–48");
+      if(!(s.trendUp||s.nearSupport))reasons.push("Αδύναμη τάση και μακριά από EMA50");
+      if(!s.momentumOK)reasons.push("Το MACD συνεχίζει να επιδεινώνεται");
+      if(!s.volumeOK)reasons.push("Χαμηλός όγκος έναντι μέσου 20 ωρών");
+      if(s.atrPct!==null&&s.atrPct>4.5)reasons.push("Υπερβολικά υψηλό ωριαίο εύρος");
+      if(s.distanceFromEma20Pct!==null&&s.distanceFromEma20Pct>1.5)reasons.push("Η τιμή απομακρύνθηκε πάνω από EMA20");
+    }
     const closed=state.trades.filter(t=>t.side==="SELL"&&t.asset===asset&&Number.isFinite(Number(t.realizedPnlGBP)));
     const wins=closed.filter(t=>Number(t.realizedPnlGBP)>0).length;
-    const winRate=closed.length?wins/closed.length:0.5;
-    const learningAdjustment=closed.length>=3?(winRate-0.5)*4:0;
-    return {asset,...s,closedTrades:closed.length,winRate,learningAdjustment,score:(35-s.rsi)*2+Math.max(0,4-Math.abs(s.price-s.sma)/s.sma*100)*2+learningAdjustment};
-  })
-   .sort((a,b)=>b.score-a.score);
-  const blocked=Object.entries(signals).filter(([a,s])=>s.rsi===null||s.sma===null).map(([a])=>a);
-  agent("skeptic",blocked.length?"WARMING_UP":"OK",candidates.length?"Σύγκρινε τα σήματα και ταξινόμησε τις καλύτερες ευκαιρίες.":"Δεν βρέθηκε ακόμη έγκυρη ευκαιρία.",{rankedCandidates:candidates.map((c,i)=>({rank:i+1,asset:c.asset,score:round(c.score),rsi:round(c.rsi),distanceFromSmaPct:round(Math.abs(c.price-c.sma)/c.sma*100)})),waitingForSamples:blocked,entryRule:"RSI <40 and within 5% of SMA20; best score wins",cooldownMinutes:30});
+    const winRate=closed.length?wins/closed.length:null;
+    const score=s.ready?(Math.max(0,48-s.rsi)*0.9)+(s.trendUp?12:s.nearSupport?7:0)+(s.momentumOK?10:0)+(s.volumeOK?6:0)+Math.max(-8,Math.min(8,(s.distanceFromEma20Pct??0)*-2))+(winRate===null?0:(winRate-0.5)*10):0;
+    return {asset,score:round(score),accepted:reasons.length===0&&score>=25,reasons,rsi:s.rsi,trendUp:s.trendUp,
+      nearSupport:s.nearSupport,macdImproving:s.macdImproving,volumeRatio:s.volumeRatio,atrPct:s.atrPct,
+      distanceFromEma20Pct:s.distanceFromEma20Pct,closedTrades:closed.length,
+      winRatePct:winRate===null?null:round(winRate*100)};
+  });
+  const candidates=assessments.filter(x=>x.accepted&&Date.now()-Number(state.lastTradeAt[x.asset]||0)>=COOLDOWN_MS&&!state.holdings[x.asset]).sort((a,b)=>b.score-a.score);
+  const blocked=assessments.filter(x=>!x.accepted||Date.now()-Number(state.lastTradeAt[x.asset]||0)<COOLDOWN_MS||state.holdings[x.asset])
+    .map(x=>({asset:x.asset,reasons:[...x.reasons,...(state.holdings[x.asset]?["Υπάρχει ήδη ανοιχτή θέση"]:[]),...(Date.now()-Number(state.lastTradeAt[x.asset]||0)<COOLDOWN_MS?["Ενεργό cooldown 30 λεπτών"]:[])]}));
+  agent("skeptic",candidates.length?"OK":"ACTIVE",candidates.length?"Ενέκρινε pullbacks που πέρασαν όλους τους τεχνικούς ελέγχους.":"Απέρριψε τις τρέχουσες ευκαιρίες· δεν υπάρχει αρκετή συμφωνία σημάτων.",
+    {rankedCandidates:candidates.map((x,i)=>({rank:i+1,...x})),rejectedAssets:blocked,
+      scoring:"RSI pullback + EMA trend/support + MACD + relative volume + volatility + closed-trade win rate",
+      minimumScore:25,decision:"No trade unless every hard filter passes"});
   // Agent 4 — Sizer: determine safe order capacity before the trader can act.
   const currentInvested=investedValue();
   const capacity=Math.max(0,Math.min(ORDER_SIZE,MAX_INVESTED-currentInvested,state.cash));
@@ -166,11 +214,17 @@ async function main() {
     }
     if(!fresh) throw new Error(feedErrors.join(" | ")||"All news feeds unavailable");
     const headlines=fresh.headlines;
-    const riskWords=/hack|exploit|lawsuit|ban|halt|outage|liquidat|sec\s|regulat|breach|bankrupt|attack|sanction|investigation/i;
-    const flagged=headlines.filter(t=>riskWords.test(t));
-    state.news={lastSuccessAt:now(),headlines,flaggedHeadlines:flagged.slice(0,8),headlineCount:headlines.length,source:fresh.source,lastError:null,feedErrors};
+    const positive=/approval|approved|adoption|inflow|surge|record high|partnership|launch|upgrade|growth|bullish|ETF|buyback|integration/i;
+    const negative=/hack|exploit|lawsuit|ban|halt|outage|liquidat|sec\s|regulat|breach|bankrupt|attack|sanction|investigation|fraud|outflow|rejection|insolvency|bearish|selloff|crash/i;
+    const scored=headlines.map(title=>{const pos=(title.match(new RegExp(positive.source,"gi"))||[]).length;
+      const neg=(title.match(new RegExp(negative.source,"gi"))||[]).length;
+      return {title,positiveSignals:pos,negativeSignals:neg,sentiment:neg>pos?"NEGATIVE":pos>neg?"POSITIVE":"NEUTRAL",score:pos-neg};});
+    const flagged=scored.filter(x=>x.sentiment==="NEGATIVE");
+    const sentimentTotals={positive:scored.filter(x=>x.sentiment==="POSITIVE").length,neutral:scored.filter(x=>x.sentiment==="NEUTRAL").length,negative:flagged.length};
+    state.news={lastSuccessAt:now(),headlines,flaggedHeadlines:flagged.slice(0,8).map(x=>x.title),headlineCount:headlines.length,source:fresh.source,lastError:null,feedErrors,sentimentTotals};
     const warning=flagged.length>0;
-    agent("news",warning?"WARNING":"OK",warning?"Εντόπισε τίτλους ειδήσεων με πιθανούς κινδύνους· δεν ενεργοποιούν αυτόματα συναλλαγές.":"Η ροή ειδήσεων λειτουργεί κανονικά· δεν εντοπίστηκαν τίτλοι υψηλού κινδύνου.",{...state.news,latestHeadlines:headlines.slice(0,5),tradeImpact:"risk context only; no automatic buy/sell"});
+    agent("news",warning?"WARNING":"OK",warning?"Εντόπισε αρνητικά σήματα στους τίτλους· χρειάζεται επιβεβαίωση.":"Δεν εντοπίστηκε αρνητική γλώσσα στους τίτλους που εξετάστηκαν.",
+      {...state.news,latestHeadlines:scored.slice(0,8),sentimentTotals,method:"keyword triage of headlines only; not article-level AI analysis",tradeImpact:"context only; does not trigger trades"});
   } catch(e) {
     const hasPrevious=Boolean(state.news.lastSuccessAt&&state.news.headlineCount);
     state.news.lastError=e.message;
