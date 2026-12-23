@@ -680,3 +680,17 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
 .two-orbit-rings .agent-energy-link.is-active{animation:agentEnergyFlow .65s linear infinite}
 @keyframes agentEnergyFlow{to{stroke-dashoffset:-22}}
 </style>
+<style>
+/* Agent orbit circles: transparent centres, visible outlines and readable labels */
+.two-orbit-rings .orbit-agent{
+  background:rgba(8,12,18,.10)!important;
+  border:1px solid rgba(190,205,220,.62)!important;
+  box-shadow:0 0 0 1px rgba(190,205,220,.08),0 0 12px rgba(160,190,215,.10)!important;
+  backdrop-filter:none!important;
+}
+.two-orbit-rings .orbit-agent b,
+.two-orbit-rings .orbit-agent small,
+.two-orbit-rings .orbit-agent em{
+  text-shadow:0 1px 4px #000,0 0 7px #000!important;
+}
+</style>
