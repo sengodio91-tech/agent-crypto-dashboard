@@ -342,6 +342,7 @@ function connectTrades(){tradeSocket?.close();const streams=N.map(a=>A[a].toLowe
 function chooseAsset(a){selected=a;document.querySelectorAll("[data-asset]").forEach(b=>b.classList.toggle("active",b.dataset.asset===a));getCandles();connectKlines();connectDepth();connectTrades()}
 let paperState=null;
 function renderOrbit(s){
+ renderOrbitCoins();
  const agents=s.agents||{};
  const statusColor=status=>["OK","SAVED","TRADED","ACTIVE"].includes(status)?"var(--green)":status==="BLOCKED"||status==="ERROR"||status==="OFFLINE"?"var(--red)":"var(--orange)";
  document.querySelectorAll("[data-orbit-agent]").forEach(node=>{
