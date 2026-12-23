@@ -613,18 +613,33 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
 </style>
 
 <style>
-/* Final orbit appearance: invisible guide rings, vivid crypto coins, readable initials */
-.two-orbit-rings .orbit-ring,
-.two-orbit-rings .orbit-ring.r1,
-.two-orbit-rings .orbit-ring.r2,
+/* Restore the two moving orbit tracks: inner agents + outer crypto */
+.two-orbit-rings .orbit-ring.r1{
+  border:1px solid rgba(214,185,112,.12)!important;
+  opacity:.45!important;
+}
+.two-orbit-rings .orbit-ring.r2{
+  border:1px dashed rgba(235,194,91,.48)!important;
+  opacity:.9!important;
+  box-shadow:0 0 8px rgba(235,194,91,.12)!important;
+  animation:orbitSpin 24s linear infinite!important;
+}
 .two-orbit-rings .orbit-ring.r3{
-  border-color:transparent!important;
-  opacity:0!important;
-  box-shadow:none!important;
+  border:1px solid rgba(190,205,220,.20)!important;
+  opacity:.8!important;
+  box-shadow:0 0 8px rgba(190,205,220,.08)!important;
 }
 .two-orbit-rings .orbit-sweep{
-  opacity:0!important;
-  background:none!important;
+  opacity:1!important;
+  background:conic-gradient(from 0deg,transparent 0deg,transparent 305deg,rgba(255,196,70,.04) 320deg,rgba(255,196,70,.45) 340deg,rgba(255,225,150,.95) 350deg,rgba(255,196,70,.12) 357deg,transparent 360deg)!important;
+  filter:drop-shadow(0 0 7px rgba(255,205,100,.7))!important;
+  animation:orbitSpin 5.5s linear infinite!important;
+}
+.two-orbit-rings .orbit-sweep:after{
+  content:"";position:absolute;left:50%;top:0;width:7px;height:7px;
+  border-radius:50%;background:#ffe49a;
+  box-shadow:0 0 8px 4px rgba(230,184,76,.7);
+  transform:translate(-50%,-50%);
 }
 .two-orbit-rings .orbit-coin .orbit-bubble{
   width:46px!important;height:46px!important;min-width:46px!important;
