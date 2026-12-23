@@ -334,6 +334,6 @@ async function main() {
   const serialized=JSON.stringify(state,null,2)+"\n";
   fs.writeFileSync(STATE_FILE+".tmp",serialized);
   fs.renameSync(STATE_FILE+".tmp",STATE_FILE);
-  console.log(JSON.stringify({lastRun:state.lastRun,engineVersion:state.engineVersion,cash:state.cash,equity:state.equity,totalPnl:state.totalPnl,agents:agentResults,trades:state.trades.slice(-3)},null,2));
+  console.log(JSON.stringify({event:"paper-cycle-complete",lastRun:state.lastRun,engineVersion:state.engineVersion,equityGBP:state.equity,totalPnlGBP:state.totalPnl,cashGBP:round(state.cash),openPositions:Object.keys(state.holdings).length,dailyBuyCount:state.dailyBuyCount,candidates:candidates.length,entry:entry?entry.asset:null,exits,agentStatuses:Object.fromEntries(Object.entries(agentResults).map(([id,a])=>[id,a.status]))}));
 }
 main().catch(err=>{console.error(err);process.exit(1);});
