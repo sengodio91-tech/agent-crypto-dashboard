@@ -557,7 +557,7 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
    /* Place node centres directly on the CSS orbital rings: r3 for coins, r2 for agents. */
    const coinRadius=mobile?155:195;
    const agentRadius=mobile?110:130;
-   const t=(now-start)/1000,cx=w/2,cy=h/2;
+   const t=(now-start)/1000,cx=w/2,cy=h/2,stageRect=stage.getBoundingClientRect();
    const place=(nodes,radius,direction,offset,dotMap,isAgent)=>{
     const step=Math.PI*2/Math.max(1,nodes.length);
     nodes.forEach((node,i)=>{
@@ -570,11 +570,16 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
       node.classList.toggle("is-working",node.dataset.status==="ACTIVE");
       node.classList.toggle("has-traded",node.dataset.status==="TRADED");
      }
+     /* Read the rendered target itself: coin wrapper labels sit outside the bubble,
+        so aim at the visible bubble, not the wrapper's bounding-box centre. */
+     const target=node.querySelector(".orbit-bubble")||node;
+     const rect=target.getBoundingClientRect();
+     const tx=rect.left-stageRect.left+rect.width/2;
+     const ty=rect.top-stageRect.top+rect.height/2;
      (dotMap.get(node)||[]).forEach((dot,j)=>{
       const phase=(t*(isAgent?.42:.34)+j/3+i*.173)%1;
-      /* The particle reaches the node centre, not an arbitrary point short of it. */
-      dot.setAttribute("cx",cx+x*phase);
-      dot.setAttribute("cy",cy+y*phase);
+      dot.setAttribute("cx",cx+(tx-cx)*phase);
+      dot.setAttribute("cy",cy+(ty-cy)*phase);
       dot.style.opacity=active?String(.25+.75*Math.sin(Math.PI*phase)):"0";
      });
     });
