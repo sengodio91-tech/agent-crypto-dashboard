@@ -580,3 +580,34 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
 }
 </style></body></html>
 <style>.orbit-core .crypto-core-art{opacity:1!important;filter:drop-shadow(0 0 12px #f3c65b)!important}.orbit-core .orbit-core-data{display:none!important}.orbit-core{background:radial-gradient(circle at 50% 45%,#493819 0%,#17130b 72%)!important}</style>
+
+<style>
+/* Visual polish: faint orbital guides and distinct crypto brand colours */
+.two-orbit-rings .orbit-ring.r1,
+.two-orbit-rings .orbit-ring.r2,
+.two-orbit-rings .orbit-ring.r3{
+  border-color:rgba(190,205,220,.10)!important;
+  opacity:.55;
+}
+.two-orbit-rings .orbit-ring.r2{border-style:dashed;opacity:.42}
+.two-orbit-rings .orbit-sweep{opacity:.10;filter:blur(1px)}
+.two-orbit-rings .orbit-coin .orbit-bubble{
+  border-width:1.5px;
+  box-shadow:0 0 16px var(--coin-glow),inset 0 0 13px rgba(255,255,255,.12);
+  background:radial-gradient(circle at 32% 24%,var(--coin-hi),var(--coin-mid) 58%,var(--coin-low) 100%);
+  border-color:var(--coin-edge);
+}
+.two-orbit-rings .orbit-coin .orbit-bubble b{
+  color:#fff!important;text-shadow:0 1px 5px rgba(0,0,0,.65);
+}
+.two-orbit-rings .orbit-coin[data-orbit-coin="BTC"]{--coin-hi:#ffbf66;--coin-mid:#e88922;--coin-low:#783b0c;--coin-edge:#ffb347;--coin-glow:#f7931a66}
+.two-orbit-rings .orbit-coin[data-orbit-coin="ETH"]{--coin-hi:#c6b8ff;--coin-mid:#7560c8;--coin-low:#30245f;--coin-edge:#a99aff;--coin-glow:#8b78ff66}
+.two-orbit-rings .orbit-coin[data-orbit-coin="SOL"]{--coin-hi:#b4fff0;--coin-mid:#35b9a5;--coin-low:#573b9b;--coin-edge:#7ce8d4;--coin-glow:#8c5cff66}
+.two-orbit-rings .orbit-coin[data-orbit-coin="SUI"]{--coin-hi:#a8e9ff;--coin-mid:#238bd8;--coin-low:#12416f;--coin-edge:#64c8ff;--coin-glow:#39a9ff66}
+.two-orbit-rings .orbit-coin[data-orbit-coin="HBAR"]{--coin-hi:#d4d8df;--coin-mid:#66717e;--coin-low:#252c35;--coin-edge:#b7c0cc;--coin-glow:#aab7c866}
+.two-orbit-rings .orbit-coin[data-orbit-coin="XRP"]{--coin-hi:#d8eaff;--coin-mid:#4e91d4;--coin-low:#163e72;--coin-edge:#80bfff;--coin-glow:#4b9eff66}
+.two-orbit-rings .orbit-coin[data-orbit-coin="LINK"]{--coin-hi:#b9d7ff;--coin-mid:#3975d7;--coin-low:#17366f;--coin-edge:#75aaff;--coin-glow:#438cff66}
+.two-orbit-rings .orbit-coin[data-orbit-coin="AVAX"]{--coin-hi:#ff9b9b;--coin-mid:#d93445;--coin-low:#641522;--coin-edge:#ff6573;--coin-glow:#f0445566}
+.two-orbit-rings .orbit-coin[data-orbit-coin="DOGE"]{--coin-hi:#fff0a0;--coin-mid:#c5a13a;--coin-low:#5e4812;--coin-edge:#e8ca62;--coin-glow:#e8c34c66}
+.two-orbit-rings .orbit-coin[data-orbit-coin="LTC"]{--coin-hi:#f2f5f8;--coin-mid:#8b9aa9;--coin-low:#3a4652;--coin-edge:#d1dbe4;--coin-glow:#b7c7d866}
+</style>
