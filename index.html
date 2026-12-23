@@ -321,7 +321,7 @@ main{max-width:1800px;padding:10px 14px 16px;gap:10px}
 </div><aside class="side">
 <section class="panel"><div class="head"><b>ORDER BOOK</b><span class="muted" id="bookPair">BTCUSDT</span></div><div class="book"><div><div class="muted">BIDS / BUY</div><div id="bids"></div></div><div><div class="muted">ASKS / SELL</div><div id="asks"></div></div></div><div class="sub" id="spread">Spread —</div></section>
 <section class="panel"><div class="head"><b>RECENT MARKET TRADES</b><span class="muted">LIVE TAPE</span></div><div id="tape" class="sub">Waiting for trades…</div></section>
-<section class="panel"><div class="head"><b>AGENT CONTROL ROOM</b><span class="muted">7 MODULES</span></div><div id="agents"><div class="agent"><i class="dot"></i><div><b>SCANNER</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>TIDE</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>SKEPTIC</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>SIZER</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>TRADER</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>RISK</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>DIARY</b><small>Waiting for engine update</small></div><em>WAIT</em></div></div><div class="sub">Rule-based software modules, not seven independent AI models.</div></section>
+<section class="panel"><div class="head"><b>AGENT CONTROL ROOM</b><span class="muted">12 MODULES</span></div><div id="agents"><div class="agent"><i class="dot"></i><div><b>SCANNER</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>TIDE</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>SKEPTIC</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>SIZER</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>TRADER</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>RISK</b><small>Waiting for engine update</small></div><em>WAIT</em></div><div class="agent"><i class="dot"></i><div><b>DIARY</b><small>Waiting for engine update</small></div><em>WAIT</em></div></div><div class="sub">Rule-based analytical agents; not independent LLM models.</div></section>
 <section class="panel"><div class="head"><b>RISK LIMITS</b></div><div class="sub">Starting capital £100<br>Max exposure £40 · Per asset £10<br>Order size up to £5<br>Stop-loss 5% · Take-profit 8%<br>Daily loss lock £3</div></section>
 </aside></div><div class="footer"><span>Public Binance market streams · USD prices converted to GBP</span><span>Virtual trading only · No wallet · No real orders</span></div></main>
 <script>
@@ -375,6 +375,7 @@ function renderOrbit(s){
 }
 
 function renderDesk(s){
+ renderAgentControl(s);
  const agents=s.agents||{},trades=s.trades||[],closed=trades.filter(t=>t.side==="SELL"&&Number.isFinite(Number(t.realizedPnlGBP)));
  const wins=closed.filter(t=>Number(t.realizedPnlGBP)>0).length;
  const avgChange=N.reduce((v,a)=>v+(Number(tick[a]?.change)||0),0)/Math.max(1,N.length);
@@ -425,6 +426,45 @@ function renderDesk(s){
  el("orbitEquity").textContent=money(equity);
  el("orbitPnl").textContent=(net>=0?"+":"")+money(net)+" NET P/L";
  el("orbitPnl").style.color=net>=0?"#28c99a":"#ed6570";
+}
+function renderAgentControl(s){
+ const agents=s.agents||{},root=el("agents");if(!root)return;
+ const esc=v=>String(v??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const fmt=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toFixed(d):"—";
+ const modules=[
+  ["scanner","SCANNER"],["tide","TIDE · TECHNICAL ANALYST"],["skeptic","SKEPTIC · LEARNING"],
+  ["sizer","SIZER"],["trader","TRADER"],["risk","RISK"],["diary","DIARY"],
+  ["news","NEWS"],["correlation","CORRELATION"],["volatility","VOLATILITY"],["execution","EXECUTION"],["portfolio","PORTFOLIO"]
+ ];
+ const statusColor=v=>["OK","SAVED","TRADED"].includes(v)?"#28c99a":["BLOCKED","ERROR","OFFLINE"].includes(v)?"#ed6570":"#e6a23c";
+ const rowsFor=(id,d)=>{
+  const out=[],add=(k,v)=>{if(v!==undefined&&v!==null&&v!=="")out.push([k,String(v)])};
+  if(id==="scanner"){add("Assets scanned",(d.assets||[]).join(", "));add("Source",d.source);}
+  if(id==="tide"){add("Timeframe",d.timeframe);add("Ready assets",(d.readyAssets??"—")+"/"+(d.totalAssets??"—"));add("Indicators",(d.indicators||[]).join(" · "));if(d.failedAssets?.length)add("Feed failures",d.failedAssets.join(", "));}
+  if(id==="skeptic"){
+   add("Accepted opportunities",(d.rankedCandidates||[]).length);
+   (d.rankedCandidates||[]).forEach(x=>add("APPROVED "+x.asset,"score "+fmt(x.score)+" · RSI "+fmt(x.rsi)));
+   (d.rejectedAssets||[]).forEach(x=>add("REJECTED "+x.asset,(x.reasons||[]).join("; ")||"No approval"));
+   const learn=agents.learning?.details||{};add("Learning sample",learn.closedTrades!==undefined?learn.closedTrades+" closed trades":"No closed trades");
+   add("Historical win rate",learn.winRatePct!==undefined&&learn.winRatePct!==null?fmt(learn.winRatePct,1)+"%":"Not enough trades");
+   add("Realized result",learn.realizedPnlGBP!==undefined?"£"+fmt(learn.realizedPnlGBP):undefined);
+  }
+  if(id==="sizer"){add("Order size","£"+fmt(d.orderGBP));add("Invested now","£"+fmt(d.currentInvestedGBP));add("Exposure limit","£"+fmt(d.maxInvestedGBP));}
+  if(id==="trader"){add("Mode",d.mode);add("Last decision",d.entry?d.entry.asset+" · £"+fmt(d.entry.amountGBP):d.exits?"Managed "+d.exits+" exits":"No new order");add("Can buy",d.canOpenNewPositions?"YES":"NO");add("Rejection",d.portfolioGate==="BLOCKED"?"Portfolio gate blocked":undefined);}
+  if(id==="risk"){add("Daily P/L","£"+fmt(d.dailyPnlGBP));add("Daily loss limit","£"+fmt(d.dailyLossLimitGBP));add("Exits",d.exits);add("Stop / target",fmt(d.stopLossPct,1)+"% / "+fmt(d.takeProfitPct,1)+"%");}
+  if(id==="diary"){add("Recorded trades",d.tradeCount);add("Open positions",d.openPositions);}
+  if(id==="news"){const t=d.sentimentTotals||{};add("Headlines scanned",d.headlineCount);add("Sentiment","+"+(t.positive??0)+" positive · "+(t.neutral??0)+" neutral · "+(t.negative??0)+" negative");(d.latestHeadlines||[]).slice(0,5).forEach(x=>add(x.sentiment,x.title));add("Method",d.method);}
+  if(id==="correlation"){add("Pairs calculated",d.pairsCalculated);(d.topPairs||[]).slice(0,5).forEach(x=>add(x.a+" / "+x.b,fmt(x.correlation,3)));}
+  if(id==="volatility"){add("Assets ready",d.readyAssets);Object.entries(d.assets||{}).slice(0,10).forEach(([a,x])=>add(a,x.status==="OK"?fmt(x.volatilityPct,3)+"% · "+x.regime:"Warming up"));}
+  if(id==="execution"){add("Order-book coverage",d.coverage);add("Median spread",d.medianSpreadBps!==undefined?fmt(d.medianSpreadBps,2)+" bps":undefined);}
+  if(id==="portfolio"){add("Equity","£"+fmt(d.equityGBP));add("Cash","£"+fmt(d.cashGBP));add("Invested","£"+fmt(d.investedGBP));add("Largest position",fmt(d.largestPositionWeightPct)+"%");}
+  return out;
+ };
+ root.innerHTML=modules.map(([id,label])=>{
+  const a=agents[id]||{},status=a.status||"WAIT",rows=rowsFor(id,a.details||{});
+  const body=rows.length?'<details class="agent-insight"><summary>View analysis and reasons</summary><div class="agent-insight-body">'+rows.map(([k,v])=>'<div><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>').join("")+'</div></details>':'';
+  return '<div class="agent"><i class="dot" style="background:'+statusColor(status)+'"></i><div class="agent-copy"><b>'+esc(label)+'</b><small>'+esc(a.message||"Waiting for next engine cycle")+'</small>'+body+'</div><em style="color:'+statusColor(status)+'">'+esc(status.replace(/_/g," "))+'</em></div>';
+ }).join("");
 }
 function renderPerformance(s){
  const trades=(s.trades||[]),closed=trades.filter(t=>t.side==="SELL"&&Number.isFinite(Number(t.realizedPnlGBP)));
@@ -776,4 +816,17 @@ html body .orbit-stage.two-orbit-rings .orbit-agent.has-traded{
 /* No beams or connecting strokes: only small moving particles */
 .two-orbit-rings .crypto-particle{fill:#f2d27a;filter:drop-shadow(0 0 3px #e9bd58) drop-shadow(0 0 6px rgba(233,189,88,.55))}
 .two-orbit-rings .agent-particle{fill:#75e6ff;filter:drop-shadow(0 0 3px #58dfff) drop-shadow(0 0 6px rgba(88,223,255,.65))}
+</style>
+
+<style>
+#agents .agent{grid-template-columns:8px minmax(0,1fr) auto;align-items:start}
+#agents .agent-copy{min-width:0}
+#agents .agent-copy>small{display:block;line-height:1.35;white-space:normal}
+#agents .agent-insight{margin-top:7px;font-size:10px;color:#b9c5d2}
+#agents .agent-insight>summary{cursor:pointer;color:#e6c77f;font-weight:800;list-style-position:inside}
+#agents .agent-insight-body{margin-top:6px;padding:7px;background:#080d13;border:1px solid #263342;border-radius:4px}
+#agents .agent-insight-body>div{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(0,1.5fr);gap:8px;padding:4px 0;border-bottom:1px solid #202a35}
+#agents .agent-insight-body>div:last-child{border-bottom:0}
+#agents .agent-insight-body b{color:#e7c77c;overflow-wrap:anywhere}
+#agents .agent-insight-body span{color:#d1dae3;overflow-wrap:anywhere}
 </style>
