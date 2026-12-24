@@ -673,10 +673,13 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
      const x=Math.cos(a)*radius,y=Math.sin(a)*radius;
      node.style.left="50%";node.style.top="50%";
      node.style.transform="translate3d(calc(-50% + "+x.toFixed(2)+"px),calc(-50% + "+y.toFixed(2)+"px),0)";
-     const active=!isAgent||node.dataset.status==="ACTIVE"||node.dataset.status==="TRADED";
+     const status=String(node.dataset.status||"WAIT").toUpperCase();
+     const working=["ACTIVE","RUNNING","WORKING","PROCESSING","ANALYZING","SCANNING","EXECUTING","THINKING"].includes(status);
+     const traded=status==="TRADED";
+     const active=!isAgent||working||traded;
      if(isAgent){
-      node.classList.toggle("is-working",node.dataset.status==="ACTIVE");
-      node.classList.toggle("has-traded",node.dataset.status==="TRADED");
+      node.classList.toggle("is-working",working);
+      node.classList.toggle("has-traded",traded);
      }
      /* Read the rendered target itself: coin wrapper labels sit outside the bubble,
         so aim at the visible bubble, not the wrapper's bounding-box centre. */
