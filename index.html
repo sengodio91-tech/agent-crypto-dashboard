@@ -669,7 +669,7 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
    const place=(nodes,radius,direction,offset,dotMap,isAgent)=>{
     const step=Math.PI*2/Math.max(1,nodes.length);
     nodes.forEach((node,i)=>{
-     const a=offset+i*step+direction*t*(Math.PI*2/(direction>0?36:28));
+     const a=offset+i*step+direction*t*(Math.PI*2/(direction>0?26:34));
      const x=Math.cos(a)*radius,y=Math.sin(a)*radius;
      node.style.left="50%";node.style.top="50%";
      node.style.transform="translate3d(calc(-50% + "+x.toFixed(2)+"px),calc(-50% + "+y.toFixed(2)+"px),0)";
@@ -1097,4 +1097,48 @@ html body .orbit-stage.two-orbit-rings .orbit-agent.has-traded{
   .maincol>.split,.maincol>section,.side,.footer{display:none!important}
 }
 </style>
-</body></html>
+
+<style id="astra-token-scanner-motion">
+/* Animated radar hardware around the existing live crypto and agent nodes. */
+.orbit-stage.two-orbit-rings{isolation:isolate}
+.orbit-stage.two-orbit-rings:before{
+ content:"";position:absolute;left:50%;top:50%;width:min(96%,390px);aspect-ratio:1;
+ transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:0;
+ background:repeating-conic-gradient(from -1deg,rgba(255,226,160,.0) 0deg 2.5deg,rgba(255,226,160,.52) 2.7deg 3.15deg,transparent 3.35deg 5.6deg);
+ -webkit-mask:radial-gradient(circle,transparent 0 88%,#000 88.5% 92%,transparent 92.5%);
+ mask:radial-gradient(circle,transparent 0 88%,#000 88.5% 92%,transparent 92.5%);
+ filter:drop-shadow(0 0 3px rgba(245,202,105,.55));
+ animation:astraTickRotate 90s linear infinite;
+}
+.orbit-stage.two-orbit-rings:after{
+ content:"";position:absolute;left:50%;top:50%;width:min(96%,390px);aspect-ratio:1;
+ transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:1;
+ background:conic-gradient(from 0deg,transparent 0deg 300deg,rgba(255,220,145,.02) 315deg,rgba(255,218,135,.14) 333deg,rgba(255,241,190,.9) 348deg,rgba(255,202,92,.06) 355deg,transparent 360deg);
+ -webkit-mask:radial-gradient(circle,transparent 0 82%,#000 83% 84%,transparent 85%);
+ mask:radial-gradient(circle,transparent 0 82%,#000 83% 84%,transparent 85%);
+ filter:drop-shadow(0 0 8px rgba(255,213,125,.9));
+ animation:astraSweepRotate 5.5s linear infinite;
+}
+.two-orbit-rings .orbit-ring.r1{box-shadow:0 0 12px rgba(225,184,83,.08),inset 0 0 12px rgba(225,184,83,.035)}
+.two-orbit-rings .orbit-ring.r2{box-shadow:0 0 12px rgba(225,184,83,.12)}
+.two-orbit-rings .orbit-ring.r3{box-shadow:0 0 18px rgba(225,184,83,.12),inset 0 0 20px rgba(225,184,83,.035)}
+.two-orbit-rings .orbit-coin .orbit-bubble{animation:astraCoinPulse 3.4s ease-in-out infinite;will-change:box-shadow,filter}
+.two-orbit-rings .orbit-coin:nth-of-type(3n) .orbit-bubble{animation-delay:-1.1s}
+.two-orbit-rings .orbit-coin:nth-of-type(3n+1) .orbit-bubble{animation-delay:-2.2s}
+.two-orbit-rings .orbit-agent{transition:box-shadow .35s,border-color .35s,background .35s}
+.two-orbit-rings .orbit-agent.is-working{border-color:#f5d477;box-shadow:0 0 8px #f2c85c88,0 0 18px #e4b84a55;animation:astraAgentWorking 1.35s ease-in-out infinite}
+.two-orbit-rings .orbit-agent.has-traded{border-color:#42d7a2;box-shadow:0 0 12px #32d49a99}
+.two-orbit-rings .crypto-particle{fill:#ffe7a2;filter:drop-shadow(0 0 3px #f3c75d);pointer-events:none}
+.two-orbit-rings .agent-particle{fill:#fff2c6;filter:drop-shadow(0 0 3px #e7bd5b);pointer-events:none}
+@keyframes astraTickRotate{to{rotate:360deg}}
+@keyframes astraSweepRotate{to{rotate:360deg}}
+@keyframes astraCoinPulse{0%,100%{filter:brightness(.92);box-shadow:0 0 8px #d5ad5030,inset 0 0 8px #d5ad5018}50%{filter:brightness(1.28);box-shadow:0 0 17px #f6d47799,0 0 27px #d5ad5044,inset 0 0 12px #f8d77a55}}
+@keyframes astraAgentWorking{0%,100%{filter:brightness(.9);transform:translate3d(var(--unused,0),0,0) scale(1)}50%{filter:brightness(1.35);}}
+@media(max-width:620px){
+ .orbit-stage.two-orbit-rings:before,.orbit-stage.two-orbit-rings:after{width:164px}
+}
+@media(prefers-reduced-motion:reduce){
+ .orbit-stage.two-orbit-rings:before,.orbit-stage.two-orbit-rings:after,.two-orbit-rings .orbit-coin .orbit-bubble,.two-orbit-rings .orbit-agent.is-working{animation:none!important}
+}
+</style>
+\n</body></html>
