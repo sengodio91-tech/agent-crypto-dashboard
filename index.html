@@ -1011,92 +1011,90 @@ html body .orbit-stage.two-orbit-rings .orbit-agent.has-traded{
 </style>
 
 <style id="astra-reference-exact-mobile">
-/* Reference frame: compact phone trading desk, not a stacked mobile page. */
+/* Rebuild the phone view around the supplied 500px reference frame. */
 @media (max-width:620px) {
-  html, body { width:100%; min-width:0; overflow-x:hidden; background:#000; }
-  .astra-header {
-    display:flex!important; height:52px!important; min-height:52px!important;
-    padding:5px 9px!important; gap:5px!important; align-items:center!important;
-    justify-content:space-between!important;
-  }
-  .astra-brand { display:flex!important; flex:0 1 auto!important; min-width:0!important; gap:6px!important; }
-  .astra-mark { width:29px!important; height:29px!important; min-width:29px!important; font-size:19px!important; }
-  .astra-title { font-size:11px!important; white-space:nowrap!important; letter-spacing:0!important; }
-  .astra-title em,.astra-brand>div>small { display:none!important; }
-  .astra-account { display:flex!important; flex:1 1 auto!important; min-width:0!important; margin:0!important; padding:0!important; gap:8px!important; justify-content:flex-end!important; align-items:center!important; }
-  .astra-account .session-clock { display:grid!important; padding-right:7px!important; margin:0!important; border-right:1px solid #39301e!important; }
-  .astra-account .session-clock small { font-size:6px!important; }
-  .astra-account .session-clock b { font-size:10px!important; }
-  .astra-account>div:nth-child(2),.astra-account>div:nth-child(4),.astra-account .paper,#musicToggle,#conn { display:none!important; }
-  .astra-account>div:nth-child(3) { display:grid!important; gap:2px!important; }
-  .astra-account>div:nth-child(3) small { font-size:6px!important; }
-  .astra-account>div:nth-child(3) b { font-size:14px!important; white-space:nowrap!important; }
-  main { display:flex!important; flex-direction:column!important; width:100%!important; max-width:none!important; padding:5px 6px 10px!important; gap:5px!important; }
-  .trading-desk { order:1!important; display:grid!important; grid-template-columns:minmax(0,.94fr) minmax(0,1.16fr) minmax(0,.94fr)!important; gap:4px!important; margin:0!important; align-items:stretch!important; }
-  .desk-left { display:block!important; min-width:0!important; padding:5px 4px!important; }
-  .desk-left .desk-label { display:flex!important; font-size:6px!important; letter-spacing:.04em!important; margin:1px 0 5px!important; white-space:nowrap!important; }
-  .desk-stat { display:block!important; padding:4px 0 5px!important; }
-  .desk-stat small { font-size:5px!important; letter-spacing:.02em!important; line-height:1.2!important; }
-  .desk-stat b { font-size:11px!important; margin-top:2px!important; }
-  .desk-mini-card { display:block!important; margin-top:5px!important; padding:4px!important; }
-  .desk-mini-card small { font-size:5px!important; }
-  .desk-mini-card b { font-size:7px!important; margin:3px 0!important; }
-  .desk-mini-card span { font-size:5px!important; line-height:1.2!important; }
-  .trading-desk>.orbit-panel { min-width:0!important; min-height:0!important; margin:0!important; padding:5px 1px!important; justify-content:flex-start!important; }
-  .orbit-head { margin:0 2px 3px!important; gap:2px!important; }
-  .orbit-head b { font-size:6px!important; letter-spacing:.03em!important; white-space:nowrap!important; }
-  .orbit-status { font-size:5px!important; white-space:nowrap!important; }
-  .orbit-stage.two-orbit-rings { height:174px!important; min-height:174px!important; width:100%!important; max-width:none!important; overflow:visible!important; }
-  .two-orbit-rings .orbit-ring.r3,.two-orbit-rings .orbit-sweep { width:154px!important; height:154px!important; }
-  .two-orbit-rings .orbit-ring.r2 { width:100px!important; height:100px!important; }
-  .two-orbit-rings .orbit-ring.r1 { width:56px!important; height:56px!important; }
-  .two-orbit-rings .orbit-core,.two-orbit-rings .orbit-core .crypto-core-art { width:34px!important; height:34px!important; }
-  .two-orbit-rings .orbit-coin { width:28px!important; min-width:0!important; gap:1px!important; overflow:visible!important; }
-  .two-orbit-rings .orbit-coin .orbit-bubble { width:19px!important; height:19px!important; min-width:19px!important; border-width:1px!important; }
-  .two-orbit-rings .orbit-coin .orbit-bubble b { font-size:7px!important; }
-  .two-orbit-rings .orbit-coin .orbit-name,.two-orbit-rings .orbit-coin .orbit-coin-pnl { font-size:4px!important; line-height:1!important; }
-  .two-orbit-rings .orbit-agent { width:14px!important; height:14px!important; min-width:14px!important; min-height:14px!important; padding:0!important; }
-  .two-orbit-rings .orbit-agent:before { width:6px!important; height:6px!important; }
-  .two-orbit-rings .orbit-agent b,.two-orbit-rings .orbit-agent small,.two-orbit-rings .orbit-agent em,.two-orbit-rings .orbit-agent i { display:none!important; }
-  .desk-right { display:grid!important; grid-column:auto!important; grid-template-columns:1fr!important; grid-template-rows:1fr 1fr!important; gap:5px!important; min-width:0!important; align-content:stretch!important; }
-  .desk-log { min-width:0!important; padding:5px 3px!important; }
-  .desk-log .desk-label { font-size:6px!important; margin:0 0 4px!important; }
-  .desk-log-list { display:grid!important; gap:3px!important; }
-  .desk-log-row { min-width:0!important; padding:4px 1px!important; gap:2px!important; font-size:6px!important; }
-  .desk-log-row b { min-width:0!important; font-size:5px!important; overflow:hidden!important; text-overflow:ellipsis!important; white-space:nowrap!important; }
-  .desk-log-row span { font-size:5px!important; white-space:nowrap!important; }
-  .ticker { order:2!important; display:flex!important; width:100%!important; gap:4px!important; overflow-x:auto!important; padding:3px 0 4px!important; scrollbar-width:none!important; }
-  .ticker::-webkit-scrollbar { display:none!important; }
-  .ticker .tile { flex:0 0 65px!important; min-width:65px!important; max-width:none!important; padding:4px 5px!important; border-radius:3px!important; }
-  .ticker .sym { font-size:6px!important; letter-spacing:.03em!important; }
-  .ticker .price { font-size:10px!important; margin:2px 0!important; }
-  .ticker .muted { font-size:6px!important; }
-  .layout { order:3!important; display:block!important; width:100%!important; min-width:0!important; }
-  .maincol { display:grid!important; grid-template-columns:minmax(0,1fr)!important; gap:5px!important; min-width:0!important; }
-  .chart-pair { display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; gap:5px!important; width:100%!important; }
-  .chart-pair>.panel { min-width:0!important; padding:5px 4px!important; }
-  .chart-pair .head { gap:2px!important; margin-bottom:4px!important; }
-  .chart-pair .head b { min-width:0!important; font-size:6px!important; letter-spacing:0!important; white-space:nowrap!important; }
-  .chart-pair .tools { gap:2px!important; flex-wrap:nowrap!important; overflow:hidden!important; }
-  .chart-pair .tools button { font-size:5px!important; padding:3px 2px!important; }
-  .chart-pair .tools[style] { margin-bottom:4px!important; }
-  .chart-pair #chart,.chart-pair #chart2 { height:128px!important; min-height:128px!important; }
-  .chart-pair .sub,.chart-pair .indicators { display:none!important; }
-  .chart-subhead { font-size:6px!important; margin:2px 0 4px!important; }
-  .desk-bottom { display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:4px!important; margin-top:1px!important; }
-  .desk-bottom-card { display:block!important; min-width:0!important; padding:6px 4px!important; }
-  .desk-bottom-card:last-child { grid-column:auto!important; }
-  .desk-bottom-card>small { font-size:5px!important; letter-spacing:.03em!important; margin-bottom:4px!important; }
-  .desk-bottom-card>b { font-size:10px!important; margin-bottom:4px!important; overflow-wrap:anywhere!important; }
-  .desk-bottom-card>div:not(#deskSpark) { font-size:5px!important; padding:3px 0!important; gap:2px!important; }
-  .desk-bottom-card strong { font-size:5px!important; }
-  .decision-card>b { font-size:11px!important; }
-  .decision-card>strong { font-size:7px!important; }
-  .decision-card p { font-size:5px!important; line-height:1.2!important; margin:3px 0!important; }
-  .decision-card>span { font-size:5px!important; }
-  .results-card>b { font-size:12px!important; }
-  #deskSpark { height:14px!important; margin-top:4px!important; }
-  .maincol>.split,.maincol>section,.side,.footer { display:none!important; }
+  html,body{width:100%;min-width:0;overflow-x:hidden;background:#000!important}
+  body{margin:0!important}
+  .astra-header{height:56px!important;min-height:56px!important;padding:5px 11px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important}
+  .astra-brand{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important}
+  .astra-mark{width:32px!important;height:32px!important;min-width:32px!important;font-size:21px!important}
+  .astra-title{font-size:12px!important;line-height:1!important;letter-spacing:0!important}
+  .astra-title em,.astra-brand>div>small{display:none!important}
+  .astra-account{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;margin:0!important;min-width:0!important}
+  .astra-account .session-clock{display:grid!important;gap:2px!important;padding-right:8px!important;border-right:1px solid #39301e!important}
+  .astra-account .session-clock small,.astra-account>div:nth-child(3) small{font-size:6px!important;letter-spacing:0!important}
+  .astra-account .session-clock b{font-size:10px!important}
+  .astra-account>div:nth-child(2),.astra-account>div:nth-child(4),.astra-account .paper,#musicToggle,#conn{display:none!important}
+  .astra-account>div:nth-child(3){display:grid!important;gap:2px!important}
+  .astra-account>div:nth-child(3) b{font-size:15px!important;white-space:nowrap!important}
+  main{display:flex!important;flex-direction:column!important;gap:5px!important;width:100%!important;max-width:none!important;padding:4px 6px 10px!important}
+  .trading-desk{order:1!important;display:grid!important;grid-template-columns:minmax(0,.95fr) minmax(0,1.22fr) minmax(0,.95fr)!important;gap:4px!important;margin:0!important;align-items:stretch!important}
+  .desk-rail{min-width:0!important;padding:5px 4px!important;border-radius:5px!important}
+  .desk-left{display:block!important}
+  .desk-left .desk-label{display:block!important;font-size:7px!important;letter-spacing:.04em!important;white-space:nowrap!important;margin:1px 0 5px!important}
+  .desk-stat{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:2px!important;padding:4px 0!important}
+  .desk-stat small{font-size:5.5px!important;letter-spacing:0!important;line-height:1.1!important}
+  .desk-stat b{font-size:9px!important;margin:0!important;white-space:nowrap!important}
+  .desk-left .desk-stat:nth-of-type(7){display:none!important}
+  .desk-mini-card{display:block!important;margin-top:4px!important;padding:4px!important}
+  .desk-mini-card small{font-size:5px!important;letter-spacing:0!important}
+  .desk-mini-card b{font-size:7px!important;margin:3px 0!important}
+  .desk-mini-card span{font-size:5px!important}
+  .trading-desk>.orbit-panel{display:flex!important;min-width:0!important;margin:0!important;padding:4px 1px!important;overflow:visible!important;border-radius:5px!important;justify-content:flex-start!important}
+  .orbit-head{display:flex!important;justify-content:center!important;margin:0 0 2px!important}
+  .orbit-head b{font-size:7px!important;letter-spacing:.03em!important;white-space:nowrap!important}
+  .orbit-status,.orbit-legend,.orbit-foot{display:none!important}
+  .orbit-stage.two-orbit-rings{display:grid!important;width:100%!important;height:174px!important;min-height:174px!important;max-width:none!important;overflow:visible!important}
+  .two-orbit-rings .orbit-ring.r3,.two-orbit-rings .orbit-sweep{width:164px!important;height:164px!important}
+  .two-orbit-rings .orbit-ring.r2{width:112px!important;height:112px!important}
+  .two-orbit-rings .orbit-ring.r1{width:60px!important;height:60px!important}
+  .two-orbit-rings .orbit-core{width:34px!important;height:34px!important;min-width:34px!important;position:relative!important}
+  .two-orbit-rings .orbit-core .crypto-core-art{width:34px!important;height:34px!important}
+  .two-orbit-rings .orbit-core-data{display:none!important}
+  .two-orbit-rings .orbit-coin{width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important}
+  .two-orbit-rings .orbit-coin .orbit-bubble{width:17px!important;height:17px!important;min-width:17px!important;border:1px solid var(--coin-edge,#d8b45a)!important;border-radius:50%!important}
+  .two-orbit-rings .orbit-coin .orbit-bubble b{display:block!important;font-size:6px!important;line-height:1!important;color:#fff!important}
+  .two-orbit-rings .orbit-coin .orbit-name,.two-orbit-rings .orbit-coin .orbit-coin-pnl{display:none!important}
+  .two-orbit-rings .orbit-agent{width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;padding:0!important;background:rgba(10,12,15,.82)!important;border:1px solid rgba(220,190,112,.72)!important;box-shadow:0 0 5px #d8b45a55!important}
+  .two-orbit-rings .orbit-agent b{display:block!important;font-size:0!important;line-height:1!important;letter-spacing:0!important}
+  .two-orbit-rings .orbit-agent b::first-letter{font-size:6px!important;color:#f4d36e!important}
+  .two-orbit-rings .orbit-agent small,.two-orbit-rings .orbit-agent em{display:none!important}
+  .desk-right{display:grid!important;grid-template-columns:1fr!important;grid-template-rows:1fr 1fr!important;gap:4px!important;min-width:0!important;align-content:stretch!important}
+  .desk-log{min-width:0!important;padding:4px 3px!important;border-radius:5px!important}
+  .desk-log .desk-label{font-size:6px!important;letter-spacing:.03em!important;margin:0 0 4px!important;white-space:nowrap!important}
+  .desk-log-list{display:grid!important;gap:3px!important}
+  .desk-log-row{display:flex!important;min-width:0!important;padding:4px 2px!important;gap:2px!important;font-size:6px!important}
+  .desk-log-row b{font-size:5px!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  .desk-log-row span{font-size:5px!important;white-space:nowrap!important}
+  .ticker{order:2!important;display:flex!important;width:100%!important;gap:4px!important;overflow-x:auto!important;padding:2px 0 3px!important;scrollbar-width:none!important}
+  .ticker::-webkit-scrollbar{display:none!important}
+  .ticker .tile{flex:0 0 64px!important;min-width:64px!important;padding:4px!important;border-radius:4px!important}
+  .ticker .sym{font-size:6px!important}.ticker .price{font-size:9px!important;margin:2px 0!important}.ticker .muted{font-size:5px!important}
+  .layout{order:3!important;display:block!important;width:100%!important;min-width:0!important}
+  .maincol{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;min-width:0!important}
+  .chart-pair{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:5px!important;width:100%!important}
+  .chart-pair>.panel{display:block!important;min-width:0!important;padding:5px 4px!important;border-radius:5px!important}
+  .chart-pair .head{display:flex!important;align-items:center!important;gap:2px!important;margin-bottom:4px!important}
+  .chart-pair .head b{font-size:6px!important;letter-spacing:0!important;white-space:nowrap!important}
+  .chart-pair .head .tools{gap:1px!important;flex-wrap:nowrap!important}
+  .chart-pair .tools button{font-size:5px!important;padding:2px!important}
+  .chart-pair .tools[style]{display:none!important}
+  .chart-pair #chart,.chart-pair #chart2{height:190px!important;min-height:190px!important}
+  .chart-pair .sub,.chart-pair .indicators{display:none!important}
+  .chart-subhead{font-size:6px!important;margin:2px 0 3px!important}
+  .desk-bottom{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.72fr) minmax(0,1fr)!important;gap:4px!important;margin-top:0!important}
+  .desk-bottom-card{display:block!important;min-width:0!important;padding:6px 4px!important;border-radius:5px!important}
+  .desk-bottom-card>small{font-size:5px!important;letter-spacing:0!important;margin-bottom:4px!important}
+  .desk-bottom-card>b{font-size:9px!important;margin-bottom:4px!important;overflow-wrap:anywhere!important}
+  .desk-bottom-card>div:not(#deskSpark){font-size:5px!important;padding:2px 0!important;gap:2px!important}
+  .desk-bottom-card strong{font-size:5px!important}
+  .decision-card>b{font-size:11px!important}
+  .decision-card>strong{font-size:7px!important}
+  .decision-card p{font-size:5px!important;line-height:1.15!important;margin:3px 0!important}
+  .decision-card>span{font-size:5px!important}
+  .results-card>b{font-size:11px!important}
+  #deskSpark{height:13px!important;margin-top:3px!important}
+  .maincol>.split,.maincol>section,.side,.footer{display:none!important}
 }
 </style>
 </body></html>
