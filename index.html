@@ -1238,9 +1238,13 @@ html body .orbit-stage.two-orbit-rings .orbit-agent.has-traded{
 
 
 <style id="astra-token-label-legibility">
+/* Keep every full ticker readable inside the compact mobile satellites. */
 @media(max-width:620px){
  .two-orbit-rings .orbit-coin .orbit-bubble{display:grid!important;place-items:center!important}
- .two-orbit-rings .orbit-coin .orbit-bubble b{font-size:4.8px!important;letter-spacing:-.25px!important;font-weight:950!important;white-space:nowrap!important}
+ .two-orbit-rings .orbit-coin .orbit-bubble b{font-size:6px!important;letter-spacing:-.45px!important;font-weight:950!important;white-space:nowrap!important;line-height:1!important}
+ .two-orbit-rings .orbit-coin[data-orbit-coin="HBAR"] .orbit-bubble b,
+ .two-orbit-rings .orbit-coin[data-orbit-coin="AVAX"] .orbit-bubble b,
+ .two-orbit-rings .orbit-coin[data-orbit-coin="DOGE"] .orbit-bubble b{font-size:5.2px!important;letter-spacing:-.5px!important}
 }
 </style>
 </body></html>
