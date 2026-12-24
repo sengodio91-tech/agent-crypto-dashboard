@@ -1247,4 +1247,25 @@ html body .orbit-stage.two-orbit-rings .orbit-agent.has-traded{
  .two-orbit-rings .orbit-coin[data-orbit-coin="DOGE"] .orbit-bubble b{font-size:5.2px!important;letter-spacing:-.5px!important}
 }
 </style>
+
+<style id="astra-orbit-particle-layer-fix">
+/* The SVG must be an overlay, never a grid item: keep the scanner geometry intact. */
+.orbit-stage.two-orbit-rings>.agent-link-layer{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ display:block!important;overflow:visible!important;pointer-events:none!important;
+ z-index:3!important;margin:0!important;padding:0!important;
+}
+.orbit-stage.two-orbit-rings>.orbit-ring{z-index:1!important;pointer-events:none!important}
+.orbit-stage.two-orbit-rings>.orbit-sweep{z-index:2!important;pointer-events:none!important}
+.orbit-stage.two-orbit-rings>.orbit-core{z-index:6!important}
+.orbit-stage.two-orbit-rings>.orbit-coin,
+.orbit-stage.two-orbit-rings>.orbit-agent{z-index:5!important}
+.orbit-stage.two-orbit-rings>.agent-link-layer .crypto-particle,
+.orbit-stage.two-orbit-rings>.agent-link-layer .agent-particle{
+ opacity:.9;vector-effect:non-scaling-stroke;
+}
+@media(prefers-reduced-motion:reduce){
+ .orbit-stage.two-orbit-rings>.agent-link-layer{display:none!important}
+}
+</style>
 </body></html>
