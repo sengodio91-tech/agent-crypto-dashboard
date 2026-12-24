@@ -663,8 +663,8 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
   if(w&&h){
    const mobile=window.matchMedia("(max-width:620px)").matches;
    /* Place node centres directly on the CSS orbital rings: r3 for coins, r2 for agents. */
-   const coinRadius=mobile?155:195;
-   const agentRadius=mobile?110:130;
+   const coinRadius=mobile?66:195;
+   const agentRadius=mobile?39:130;
    const t=(now-start)/1000,cx=w/2,cy=h/2,stageRect=stage.getBoundingClientRect();
    const place=(nodes,radius,direction,offset,dotMap,isAgent)=>{
     const step=Math.PI*2/Math.max(1,nodes.length);
@@ -714,7 +714,93 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
  .two-orbit-rings .orbit-coin .orbit-bubble b{font-size:12px}
  .two-orbit-rings .orbit-coin .orbit-name,.two-orbit-rings .orbit-coin .orbit-coin-pnl{font-size:8px}
 }
-</style></body></html>
+</style><style>
+
+/* ASTRA reference-video layout: compact three-column mobile trading desk */
+@media(max-width:620px){
+ html,body{width:100%;overflow-x:hidden;background:#000}
+ .astra-header{height:52px;min-height:52px;padding:5px 9px;gap:4px;background:#050607}
+ .astra-brand{gap:6px;flex:1;min-width:0}
+ .astra-mark{width:29px;height:29px;min-width:29px;font-size:19px}
+ .astra-title{font-size:11px;letter-spacing:0;white-space:nowrap}
+ .astra-title em{display:none}
+ .astra-brand small{display:none}
+ .astra-account{display:flex;gap:0;justify-content:flex-end;align-items:center;flex:1}
+ .astra-account>div{gap:2px}
+ .astra-account .session-clock{padding-right:8px;margin-right:8px;border-right:1px solid #29251e}
+ .astra-account .session-clock small,.astra-account>div:nth-child(3) small{font-size:6px}
+ .astra-account .session-clock b{font-size:10px!important}
+ .astra-account>div:nth-child(2),.astra-account>div:nth-child(4),.astra-account .paper,#musicToggle,#conn{display:none!important}
+ .astra-account>div:nth-child(3) b{font-size:14px}
+ main{padding:5px 6px 10px;gap:5px;max-width:none}
+ .ticker{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+ .ticker::-webkit-scrollbar{display:none}
+ .ticker .tile{flex:0 0 65px;padding:4px 5px;border-radius:3px}
+ .ticker .sym{font-size:6px;letter-spacing:.05em}
+ .ticker .price{font-size:10px;margin:2px 0}
+ .ticker .muted{font-size:6px}
+ .trading-desk{grid-template-columns:minmax(0,.88fr) minmax(0,1.24fr) minmax(0,.88fr);gap:4px;margin:1px 0 4px;align-items:stretch}
+ .desk-rail{padding:5px 4px;border-radius:3px;min-width:0}
+ .desk-label{font-size:6px;letter-spacing:.04em;margin:1px 0 5px;gap:2px}
+ .desk-label i{font-size:5px}
+ .desk-stat{padding:4px 0 5px}
+ .desk-stat small,.desk-mini-card small{font-size:5px;letter-spacing:.02em;line-height:1.2}
+ .desk-stat b{font-size:11px;margin-top:2px}
+ .desk-mini-card{margin-top:5px;padding:4px}
+ .desk-mini-card b{font-size:7px;margin:3px 0}
+ .desk-mini-card span{font-size:5px;line-height:1.2}
+ .trading-desk>.orbit-panel{padding:5px 1px;min-width:0;min-height:0;border-radius:3px;justify-content:flex-start}
+ .orbit-head{margin:0 2px 3px;gap:2px;align-items:center}
+ .orbit-head b{font-size:6px;letter-spacing:.03em}
+ .orbit-status{font-size:5px;white-space:nowrap}
+ .orbit-stage.wheel-stage,.orbit-stage.two-orbit-rings{height:158px;width:100%;max-width:none;overflow:visible}
+ .two-orbit-rings .orbit-ring.r3,.two-orbit-rings .orbit-sweep{width:144px;height:144px}
+ .two-orbit-rings .orbit-ring.r2{width:91px;height:91px}
+ .two-orbit-rings .orbit-ring.r1{width:49px;height:49px}
+ .two-orbit-rings .orbit-core{width:31px;height:31px}
+ .two-orbit-rings .orbit-core .crypto-core-art{width:31px;height:31px}
+ .two-orbit-rings .orbit-coin{width:36px;height:auto;min-height:0;gap:1px;overflow:visible}
+ .two-orbit-rings .orbit-coin .orbit-bubble{width:18px!important;height:18px!important;min-width:18px!important;border-width:1px!important}
+ .two-orbit-rings .orbit-coin .orbit-bubble b{font-size:6px!important}
+ .two-orbit-rings .orbit-coin .orbit-name{font-size:4px;line-height:1}
+ .two-orbit-rings .orbit-coin .orbit-coin-pnl{font-size:4px;line-height:1}
+ .two-orbit-rings .orbit-agent{width:15px;height:15px;min-width:15px;padding:1px;border-width:1px!important}
+ .two-orbit-rings .orbit-agent b{font-size:4px;line-height:1}
+ .two-orbit-rings .orbit-agent small,.two-orbit-rings .orbit-agent em{display:none}
+ .desk-right{grid-column:auto;display:grid;grid-template-columns:1fr;gap:5px;align-content:start}
+ .desk-log{padding:5px 3px;min-width:0}
+ .desk-log .desk-label{font-size:6px;margin-bottom:4px}
+ .desk-log-row{font-size:6px;padding:4px 1px;gap:2px}
+ .desk-log-row b{font-size:5px;overflow:hidden;text-overflow:ellipsis}
+ .desk-log-row span{font-size:5px}
+ .chart-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+ .chart-pair>.panel{padding:5px 4px;min-width:0}
+ .chart-pair .head{gap:2px;margin-bottom:4px}
+ .chart-pair .head b{font-size:6px;letter-spacing:0}
+ .chart-pair .tools{gap:2px;flex-wrap:nowrap;overflow:hidden}
+ .chart-pair .tools button{font-size:5px;padding:3px 2px}
+ .chart-pair .tools[style]{margin-bottom:4px!important}
+ .chart-pair #chart,.chart-pair #chart2{height:128px!important}
+ .chart-pair .sub,.chart-pair .indicators,.chart-secondary .sub{display:none}
+ .chart-subhead{font-size:6px}
+ .desk-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:1px}
+ .desk-bottom-card{padding:6px 4px;min-width:0}
+ .desk-bottom-card:last-child{grid-column:auto}
+ .desk-bottom-card>small{font-size:5px;letter-spacing:.04em;margin-bottom:4px}
+ .desk-bottom-card>b{font-size:10px;margin-bottom:4px;overflow-wrap:anywhere}
+ .desk-bottom-card>div:not(#deskSpark){font-size:5px;padding:3px 0;gap:2px}
+ .desk-bottom-card strong{font-size:5px}
+ .decision-card>b{font-size:11px}
+ .decision-card>strong{font-size:7px}
+ .decision-card p{font-size:5px;line-height:1.2;margin:3px 0}
+ .decision-card>span{font-size:5px}
+ .results-card>b{font-size:12px}
+ #deskSpark{height:14px;margin-top:4px}
+ .layout,.split,.side,.footer{display:none!important}
+}
+
+</style>
+</body></html>
 <style>.orbit-core .crypto-core-art{opacity:1!important;filter:drop-shadow(0 0 12px #f3c65b)!important}.orbit-core .orbit-core-data{display:none!important}.orbit-core{background:radial-gradient(circle at 50% 45%,#493819 0%,#17130b 72%)!important}</style>
 
 <style>
