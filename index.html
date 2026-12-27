@@ -1383,4 +1383,60 @@ layer.setAttribute('viewBox','0 0 '+w+' '+h);layer.setAttribute('width',w);layer
 links.forEach(({a,p,d,i})=>{const ar=a.getBoundingClientRect(),sr=stage.getBoundingClientRect(),x1=ar.left-sr.left+ar.width/2,y1=ar.top-sr.top+ar.height/2;const coin=coins[i%Math.max(1,coins.length)];if(!coin)return;const cr=coin.getBoundingClientRect(),x2=cr.left-sr.left+cr.width/2,y2=cr.top-sr.top+cr.height/2,cx=(x1+x2)/2+(i%2?10:-10),cy=(y1+y2)/2; p.setAttribute('d','M'+x1+','+y1+' Q'+cx+','+cy+' '+x2+','+y2);const u=((now-start)/1600+i*.13)%1,v=1-u;d.setAttribute('cx',v*v*x1+2*v*u*cx+u*u*x2);d.setAttribute('cy',v*v*y1+2*v*u*cy+u*u*y2);const st=(a.dataset.status||'').toUpperCase();p.classList.toggle('is-active',['ACTIVE','RUNNING','WORKING','PROCESSING','ANALYZING','SCANNING','EXECUTING','TRADED','OK'].includes(st))});
 requestAnimationFrame(draw)}requestAnimationFrame(draw)})();
 </script>
+
+<style id="astra-radial-scanner-fix">
+/* Circular token constellation: restore the compact radial scanner instead of the rectangular split layout. */
+.trading-desk>.orbit-panel{overflow:hidden!important}
+.orbit-stage.two-orbit-rings{height:440px!important;min-height:440px!important;max-width:660px!important;overflow:hidden!important;background:radial-gradient(circle at 50% 50%,#14202a 0,#080d13 68%,#06090d 100%)!important}
+.two-orbit-rings .orbit-ring,.two-orbit-rings .orbit-sweep{display:block!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;border-radius:50%!important;pointer-events:none!important}
+.two-orbit-rings .orbit-ring.r1{width:150px!important;height:150px!important;border:1px solid #e3bd6570!important;border-style:dashed!important}
+.two-orbit-rings .orbit-ring.r2{width:270px!important;height:270px!important;border:1px solid #d6ad5550!important}
+.two-orbit-rings .orbit-ring.r3{width:370px!important;height:370px!important;border:1px solid #6686a044!important;border-style:dotted!important}
+.two-orbit-rings .orbit-sweep{width:370px!important;height:370px!important;background:conic-gradient(from 0deg,transparent 0 300deg,#f3d17a05 320deg,#f3d17a99 350deg,transparent 360deg)!important;animation:orbitSpin 8s linear infinite!important;z-index:2!important}
+.two-orbit-rings .orbit-core{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:86px!important;height:86px!important;min-width:86px!important;border-radius:50%!important;border:1px solid #edca70!important;background:radial-gradient(circle,#27384a,#080c11 72%)!important;box-shadow:0 0 0 8px #d8ad4b16,0 0 34px #55a5dc55!important;z-index:8!important;display:grid!important;place-items:center!important}
+.two-orbit-rings .orbit-core:before,.two-orbit-rings .orbit-core:after{display:none!important}
+.two-orbit-rings .orbit-core .crypto-core-art{width:43px!important;height:43px!important}
+.two-orbit-rings .orbit-agent{position:absolute!important;width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;padding:0!important;border-radius:50%!important;background:#111e2b!important;border:1px solid #83a5c5!important;box-shadow:0 0 9px #4e9ac755!important;z-index:6!important;display:grid!important;place-items:center!important}
+.two-orbit-rings .orbit-agent:before{content:""!important;display:block!important;position:absolute!important;inset:5px!important;border:0!important;border-radius:50%!important;background:#b8d9ef!important;box-shadow:0 0 5px #8bd5ff!important}
+.two-orbit-rings .orbit-agent.is-working{border-color:#a9fff0!important;box-shadow:0 0 0 3px #57ddcb35,0 0 15px #57ddcb!important}
+.two-orbit-rings .orbit-agent.is-working:after{content:""!important;position:absolute!important;inset:-4px!important;border:1px dashed #9affed!important;border-radius:50%!important;animation:agentLoadingHalo .9s linear infinite!important}
+.two-orbit-rings .orbit-agent b,.two-orbit-rings .orbit-agent small,.two-orbit-rings .orbit-agent em,.two-orbit-rings .orbit-agent i{display:none!important}
+.two-orbit-rings .orbit-coin{position:absolute!important;width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important;padding:2px!important;border-radius:50%!important;background:radial-gradient(circle at 35% 25%,#25384a,#09111a 75%)!important;border:1px solid #d8b45f!important;box-shadow:0 0 13px #6aa5d344!important;z-index:7!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
+.two-orbit-rings .orbit-coin .orbit-bubble{width:27px!important;height:27px!important;min-width:27px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#101b27!important;border:1px solid #9abbd3!important}
+.two-orbit-rings .orbit-coin .orbit-bubble b{font-size:8px!important;color:#f4f4ef!important}
+.two-orbit-rings .orbit-coin .orbit-name{display:block!important;position:absolute!important;top:40px!important;left:50%!important;transform:translateX(-50%)!important;font-size:7px!important;color:#d5e2ed!important;white-space:nowrap!important}
+.two-orbit-rings .orbit-coin .orbit-coin-pnl{display:block!important;position:absolute!important;top:49px!important;left:50%!important;transform:translateX(-50%)!important;font-size:7px!important;white-space:nowrap!important;color:#53d6ac!important}
+.two-orbit-rings>.agent-link-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:4!important;pointer-events:none!important;overflow:visible!important}
+.two-orbit-rings .astra-flow-link{fill:none!important;stroke:#6598ba!important;stroke-width:.8!important;stroke-dasharray:2 5!important;opacity:.15!important}
+.two-orbit-rings .astra-flow-link.is-active{stroke:#63e4d5!important;opacity:.78!important;filter:drop-shadow(0 0 4px #63e4d5)!important}
+.two-orbit-rings .astra-flow-particle{fill:#c0fff4!important;filter:drop-shadow(0 0 5px #5ce1d2)!important}
+@media(max-width:620px){
+ .orbit-stage.two-orbit-rings{height:340px!important;min-height:340px!important}
+ .two-orbit-rings .orbit-ring.r1{width:112px!important;height:112px!important}
+ .two-orbit-rings .orbit-ring.r2{width:206px!important;height:206px!important}
+ .two-orbit-rings .orbit-ring.r3,.two-orbit-rings .orbit-sweep{width:292px!important;height:292px!important}
+ .two-orbit-rings .orbit-core{width:62px!important;height:62px!important;min-width:62px!important}
+ .two-orbit-rings .orbit-core .crypto-core-art{width:32px!important;height:32px!important}
+ .two-orbit-rings .orbit-agent{width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important}
+ .two-orbit-rings .orbit-agent:before{inset:4px!important}
+ .two-orbit-rings .orbit-coin{width:31px!important;height:31px!important;min-width:31px!important;min-height:31px!important}
+ .two-orbit-rings .orbit-coin .orbit-bubble{width:22px!important;height:22px!important;min-width:22px!important}
+ .two-orbit-rings .orbit-coin .orbit-bubble b{font-size:7px!important}
+ .two-orbit-rings .orbit-coin .orbit-name{top:32px!important;font-size:6px!important}
+ .two-orbit-rings .orbit-coin .orbit-coin-pnl{top:39px!important;font-size:6px!important}
+}
+</style>
+<script id="astra-radial-scanner-motion">
+(()=>{const stage=document.querySelector('.orbit-stage.two-orbit-rings');if(!stage||stage.dataset.radialReady)return;stage.dataset.radialReady='1';
+const agents=[...stage.querySelectorAll('.orbit-agent')],coins=[...stage.querySelectorAll('.orbit-coin')],ns='http://www.w3.org/2000/svg';
+let svg=stage.querySelector('.agent-link-layer');if(!svg){svg=document.createElementNS(ns,'svg');svg.setAttribute('class','agent-link-layer');stage.prepend(svg)}
+svg.innerHTML='';const paths=agents.map((a,i)=>{const p=document.createElementNS(ns,'path');p.setAttribute('class','astra-flow-link');svg.appendChild(p);const dot=document.createElementNS(ns,'circle');dot.setAttribute('r','2');dot.setAttribute('class','astra-flow-particle');svg.appendChild(dot);return{a,p,dot,i}});
+const set=(el,x,y)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.transform='translate(-50%,-50%)'};
+let t0=performance.now();function frame(t){const w=stage.clientWidth,h=stage.clientHeight,cx=w/2,cy=h/2,scale=Math.min(w/390,h/390),ri=75*scale,ro=166*scale;
+agents.forEach((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/Math.max(agents.length,1)+(t-t0)*.000035;set(a,cx+Math.cos(ang)*ri,cy+Math.sin(ang)*ri)});
+coins.forEach((c,i)=>{const ang=-Math.PI/2+i*2*Math.PI/Math.max(coins.length,1)-(t-t0)*.000018;set(c,cx+Math.cos(ang)*ro,cy+Math.sin(ang)*ro)});
+svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('width',w);svg.setAttribute('height',h);
+paths.forEach(({a,p,dot,i})=>{if(!coins.length)return;const ar=a.getBoundingClientRect(),sr=stage.getBoundingClientRect(),x1=ar.left-sr.left+ar.width/2,y1=ar.top-sr.top+ar.height/2,coin=coins[(i*3+Math.floor((t-t0)/4500))%coins.length],cr=coin.getBoundingClientRect(),x2=cr.left-sr.left+cr.width/2,y2=cr.top-sr.top+cr.height/2;const cxq=(x1+x2)/2,cyq=(y1+y2)/2;p.setAttribute('d',`M${x1},${y1} Q${cxq},${cyq} ${x2},${y2}`);const u=((t-t0)/1800+i*.11)%1,v=1-u;dot.setAttribute('cx',v*v*x1+2*v*u*cxq+u*u*x2);dot.setAttribute('cy',v*v*y1+2*v*u*cyq+u*u*y2);const s=(a.dataset.status||'').toUpperCase();p.classList.toggle('is-active',['ACTIVE','RUNNING','WORKING','PROCESSING','ANALYZING','SCANNING','EXECUTING','TRADED','OK'].includes(s))});
+requestAnimationFrame(frame)}requestAnimationFrame(frame)})();
+</script>
 </body></html>
