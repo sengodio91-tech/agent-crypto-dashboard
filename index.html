@@ -653,13 +653,16 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
  if(!layer){layer=document.createElementNS(ns,"svg");layer.setAttribute("class","agent-link-layer");layer.setAttribute("aria-hidden","true");stage.insertBefore(layer,stage.firstChild);}
  layer.innerHTML="";
  const links=[];
+ /* Three independently animated signal routes per token, distributed across all 12 agents. */
  coins.forEach((coin,i)=>{
-  const agent=agents[(i*5+1)%agents.length];
-  const path=document.createElementNS(ns,"path");
-  path.setAttribute("class","astra-flow-link");
-  layer.appendChild(path);
-  const particles=[0,1].map(()=>{const dot=document.createElementNS(ns,"circle");dot.setAttribute("r","1.7");dot.setAttribute("class","astra-flow-particle");layer.appendChild(dot);return dot;});
-  links.push({coin,agent,path,particles,index:i});
+  [0,1,2].forEach((route)=>{
+   const agent=agents[(i*5+1+route*4)%agents.length];
+   const path=document.createElementNS(ns,"path");
+   path.setAttribute("class","astra-flow-link"+(route?" route-secondary":""));
+   layer.appendChild(path);
+   const particles=[0,1].map(()=>{const dot=document.createElementNS(ns,"circle");dot.setAttribute("r",route?"1.25":"1.7");dot.setAttribute("class","astra-flow-particle");layer.appendChild(dot);return dot;});
+   links.push({coin,agent,path,particles,index:i*3+route,route});
+  });
  });
  const coinDots=new Map(coins.map((node,i)=>[node,[0,1].map(()=>{const d=document.createElementNS(ns,"circle");d.setAttribute("r","1.8");d.setAttribute("class","crypto-particle");layer.appendChild(d);return d;})]));
  const agentDots=new Map(agents.map((node,i)=>[node,[0,1].map(()=>{const d=document.createElementNS(ns,"circle");d.setAttribute("r","1.5");d.setAttribute("class","agent-particle");layer.appendChild(d);return d;})]));
@@ -713,7 +716,7 @@ el("runBacktest").addEventListener("click",runHistoricalBacktest);
      const phase=(t*(active?.32:.12)+j*.5+index*.137)%1;
      const p=pointOn(a,control,b,phase);
      dot.setAttribute("cx",p.x);dot.setAttribute("cy",p.y);
-     dot.style.opacity=active?String(.25+.75*Math.sin(Math.PI*phase)):"0";
+     dot.style.opacity=active?String(.3+.7*Math.sin(Math.PI*phase)):String((j===0?.10:.035)+.10*Math.sin(Math.PI*phase));
     });
    });
    const flow=(nodes,map,isAgent)=>{
@@ -1312,5 +1315,18 @@ html body .orbit-stage.two-orbit-rings .orbit-agent.has-traded{
  .two-orbit-rings .astra-flow-link{stroke-width:.65;stroke-dasharray:1.5 4}
  .two-orbit-rings .astra-flow-link.is-active{stroke-width:.9}
 }
+</style>
+
+<style id="astra-expanded-live-network">
+/* Wider live network: every token has three moving routes; inactive routes remain faintly visible. */
+.two-orbit-rings .astra-flow-link.route-secondary{stroke:#6597ad;stroke-width:.55;stroke-dasharray:1.5 7;opacity:.11;}
+.two-orbit-rings .astra-flow-link.route-secondary.is-active{stroke:#62c9c1;stroke-width:.85;stroke-dasharray:2 4;opacity:.48;}
+.two-orbit-rings .astra-flow-link.route-secondary.is-blocked{stroke:#c66d78;opacity:.25;}
+.two-orbit-rings .astra-flow-particle{transition:opacity .25s ease;}
+.two-orbit-rings .orbit-agent{transition:border-color .25s,box-shadow .25s;}
+.two-orbit-rings .orbit-agent.is-working{animation:astraAgentPulse 1.35s ease-in-out infinite;}
+.two-orbit-rings .orbit-agent.has-traded{border-color:#e8c45d!important;box-shadow:0 0 0 2px #e8c45d33,0 0 13px #e8c45d88!important;}
+@keyframes astraAgentPulse{0%,100%{filter:brightness(1);transform-origin:center}50%{filter:brightness(1.55)}}
+@media(prefers-reduced-motion:reduce){.two-orbit-rings .orbit-agent.is-working{animation:none!important}}
 </style>
 </body></html>
